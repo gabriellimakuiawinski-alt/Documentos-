@@ -14,6 +14,14 @@ const HFO=HF.map(h=>[h,h]);
 const opt=a=>a.map(x=>[x,x]);
 const T=[];const TM=Object.create(null);const CATS=['Manuscritos','Identificação','Oficiais','Impressos públicos','Pequenos papéis','Digitais','Visuais','Hospitalares','Registro civil','Governo','Segurança e investigação','Educação','Comercial e financeiro','Transporte e logística','Infraestrutura'];
 function add(t){if(TM[t.id])throw Error('Modelo duplicado: '+t.id);t.o=t.o||'geral';T.push(t);TM[t.id]=t}
+// A language variant shares its stable ID, country, geometry and editable field keys.
+function addLocalized(t){
+  const base=TM[t.id];if(!base||base.pt)throw Error('Tradução inválida: '+t.id);
+  if(JSON.stringify(fields(base).map(f=>[f[0],f[2]]))!==JSON.stringify(fields(t).map(f=>[f[0],f[2]])))throw Error('Campos traduzidos incompatíveis: '+t.id);
+  t.cat=base.cat;t.o=base.o;t.era=base.era;
+  base.originalName=base.name;base.tags=[...new Set([...(base.tags||[]),base.name,...(t.tags||[])])];t.tags=base.tags;base.pt=t;base.name=t.name;
+}
+function modelFor(doc){const t=TM[doc.tid];return t.pt&&doc.language!=='original'?t.pt:t}
 const ORIGENS=[['ee','Estônia'],['ru','Rússia / URSS'],['br','Brasil'],['geral','Geral']];
 const HFR=['Marck Script','Neucha','Bad Script','Pangolin','Caveat'].map(h=>[h,h]);
 
@@ -165,9 +173,9 @@ function fields(t){return t.all||(t.all=t.f.concat(FX(t.fx||{})))}
 const IMGC=Object.create(null);
 function imgOf(src,cb){if(!src)return null;let im=IMGC[src];if(!im){im=IMGC[src]=new Image();im.onload=()=>cb&&cb();im.onerror=()=>{delete IMGC[src]};im.src=src}return im.complete&&im.naturalWidth?im:null}
 let onImg=null;
-function vals(doc){const t=TM[doc.tid],s=doc.v||{},o={};for(const f of fields(t)){if(f[2]==='h')continue;o[f[0]]=f[2]==='i'?imgOf((doc.img||{})[f[0]],()=>onImg&&onImg()):(s[f[0]]??f[3])}if(t.L)for(const k in t.L)if(o[k]===undefined)o[k]=t.L[k];o.fotoZ=s.fotoZ;o.fotoX=s.fotoX;o.fotoY=s.fotoY;o.seed=doc.seed??(11+T.indexOf(t)*7);return o}
+function vals(doc){const t=modelFor(doc),s=doc.v||{},o={};for(const f of fields(t)){if(f[2]==='h')continue;o[f[0]]=f[2]==='i'?imgOf((doc.img||{})[f[0]],()=>onImg&&onImg()):(s[f[0]]??f[3])}if(t.L)for(const k in t.L)if(o[k]===undefined)o[k]=t.L[k];o.fotoZ=s.fotoZ;o.fotoX=s.fotoX;o.fotoY=s.fotoY;o.seed=doc.seed??(11+T.indexOf(TM[doc.tid])*7);return o}
 function overrideFont(c,v){if(!v.fontOverride||!FONT_OPTIONS.some(x=>x[0]===v.fontOverride))return()=>{};const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');if(!d?.set)return()=>{};Object.defineProperty(c,'font',{configurable:true,get(){return d.get.call(c)},set(value){const m=String(value).match(/^(.*?\d+(?:\.\d+)?px)\s+.+$/);d.set.call(c,m?m[1]+' "'+v.fontOverride+'", "Noto Sans", sans-serif':value)}});return()=>delete c.font}
-function build(doc,S,track){const t=TM[doc.tid],v=vals(doc),W=t.W;let H=t.H;CV=v;
+function build(doc,S,track){const t=modelFor(doc),v=vals(doc),W=t.W;let H=t.H;CV=v;
   if(t.grow){const m=document.createElement('canvas');m.width=m.height=2;let h=H;try{const mc=m.getContext('2d');overrideFont(mc,v);h=t.draw(mc,v,rng(v.seed),W,99999)||H}catch(e){}H=Math.min(3200,Math.max(t.H,Math.ceil(h)))}
   const d=document.createElement('canvas');d.width=Math.round(W*S);d.height=Math.round(H*S);const c=d.getContext('2d');c.scale(S,S);
   if(track){HITS={};TV=fields(t).filter(f=>f[2]==='t'||f[2]==='a').map(f=>({k:f[0],ty:f[2],v:String(v[f[0]]??'')}));const of=c.fillText;

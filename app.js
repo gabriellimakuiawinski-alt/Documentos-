@@ -42,17 +42,17 @@ async function importData(raw,remote=false) {
   return {count,skipped};
 }
 /* ---------- desfazer / refazer ---------- */
-const HIST={};const snap=d=>({v:JSON.parse(JSON.stringify(d.v||{})),layers:JSON.parse(JSON.stringify(d.layers||[])),seed:d.seed,img:{...(d.img||{})}});const sig=s=>JSON.stringify([s.v,s.layers,s.seed,s.img]);
+const HIST={};const snap=d=>({v:JSON.parse(JSON.stringify(d.v||{})),layers:JSON.parse(JSON.stringify(d.layers||[])),seed:d.seed,img:{...(d.img||{})},language:d.language});const sig=s=>JSON.stringify([s.v,s.layers,s.seed,s.img,s.language]);
 let ct;function commitSoon(){clearTimeout(ct);ct=setTimeout(commit,350)}
 function commit(){if(!CUR)return;const h=HIST[CUR.id]||(HIST[CUR.id]={st:[],i:-1}),s=snap(CUR);if(h.i>=0&&sig(h.st[h.i])===sig(s))return;h.st=h.st.slice(0,h.i+1);h.st.push(s);if(h.st.length>80)h.st.shift();h.i=h.st.length-1;undoState()}
-function applySnap(s){CUR.v=JSON.parse(JSON.stringify(s.v));CUR.layers=JSON.parse(JSON.stringify(s.layers));CUR.seed=s.seed;CUR.img={...s.img};touch(CUR,true);closeEd();form();render();undoState()}
+function applySnap(s){CUR.v=JSON.parse(JSON.stringify(s.v));CUR.layers=JSON.parse(JSON.stringify(s.layers));CUR.seed=s.seed;CUR.language=s.language;CUR.img={...s.img};touch(CUR,true);closeEd();form();render();undoState()}
 function undo(){const h=HIST[CUR&&CUR.id];if(!h||h.i<=0)return;clearTimeout(ct);h.i--;applySnap(h.st[h.i])}
 function redo(){const h=HIST[CUR&&CUR.id];if(!h||h.i>=h.st.length-1)return;h.i++;applySnap(h.st[h.i])}
 function undoState(){const h=HIST[CUR&&CUR.id];$('#undo').disabled=!h||h.i<=0;$('#redo').disabled=!h||h.i>=h.st.length-1}
 
 /* ---------- miniaturas ---------- */
 const TH={};let thq=[],thBusy=false;
-const thumbKey=d=>d.id?d.id+':'+d.at:'tpl-'+d.tid;
+const thumbKey=d=>d.id?d.id+':'+d.at:'tpl-'+d.tid+':'+(d.language||'pt');
 function want(img,d){const k=thumbKey(d);img.dataset.k=k;if(TH[k]){img.src=TH[k];img.classList.add('in');return}thq.push({img,d,k});if(!thBusy)pump()}
 function pump(){thBusy=true;const j=thq.shift();if(!j){thBusy=false;return}if(!TH[j.k]){try{const t=TM[j.d.tid],o=build(j.d,Math.min(.4,320/(t.W+60)),false);TH[j.k]=o.toDataURL('image/png');if(Object.keys(TH).length>260)delete TH[Object.keys(TH)[0]]}catch(e){}}if(j.img.dataset.k===j.k&&TH[j.k]){j.img.src=TH[j.k];j.img.classList.add('in')}setTimeout(pump,0)}
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);if(e.target._doc)want(e.target,e.target._doc)}},{rootMargin:'400px'});
@@ -81,7 +81,7 @@ function gridT(){
   for(const b of $('#tgrid').querySelectorAll('.template-open'))lazy(b.querySelector('img'),{tid:b.dataset.t,v:{},img:{}});
 }
 function viewMeus(reset=true){if(reset)show('meus');refreshFilters();const q=$('#q2').value,ori=$('#doc-origin').value,cat=$('#doc-cat').value,folder=$('#doc-folder').value;
-  const list=DOCS.filter(d=>!d.fresh&&(!ori||TM[d.tid].o===ori)&&(!cat||TM[d.tid].cat===cat)&&(!folder||(folder==='__none'?!d.folder:d.folder===folder))&&(!$('#doc-favorites').checked||d.favorite)&&matches(q,[d.name,d.folder,d.tags,tagsFor(TM[d.tid]),...Object.values(d.v||{}).filter(x=>typeof x==='string'),...fields(TM[d.tid]).filter(f=>['a','t'].includes(f[2])).map(f=>d.v?.[f[0]]??f[3]),...(d.layers||[]).map(l=>l.text)].join(' ')));
+  const list=DOCS.filter(d=>!d.fresh&&(!ori||TM[d.tid].o===ori)&&(!cat||TM[d.tid].cat===cat)&&(!folder||(folder==='__none'?!d.folder:d.folder===folder))&&(!$('#doc-favorites').checked||d.favorite)&&matches(q,[d.name,d.folder,d.tags,tagsFor(TM[d.tid]),...Object.values(d.v||{}).filter(x=>typeof x==='string'),...fields(modelFor(d)).filter(f=>['a','t'].includes(f[2])).map(f=>d.v?.[f[0]]??f[3]),...(d.layers||[]).map(l=>l.text)].join(' ')));
   const sort=$('#doc-sort').value;list.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'pt-BR'):sort==='type'?TM[a.tid].cat.localeCompare(TM[b.tid].cat,'pt-BR')||a.name.localeCompare(b.name,'pt-BR'):b.at-a.at);
   $('#doc-result').textContent=`${list.length} documento(s) · ${DOCS.filter(d=>!d.fresh).length} no arquivo`;
   $('#mgrid').innerHTML=list.length?list.map(d=>`<article class="card doc" data-id="${esc(d.id)}"><a href="#d-${esc(d.id)}" class="th" aria-label="Abrir ${esc(d.name)}"><img alt=""></a><button class="star" type="button" data-a="fav" aria-label="Favoritar documento" aria-pressed="${!!d.favorite}">${d.favorite?'★':'☆'}</button><input class="nm" value="${esc(d.name)}" aria-label="Nome do documento"><small class="doc-meta">${esc(OL[TM[d.tid].o])} · ${esc(TM[d.tid].name)} · ${ago(d.at)}</small><small class="doc-tags">${esc(d.folder||'Sem pasta')}${d.tags?' · '+esc(d.tags):''}</small><div class="ca"><button type="button" class="b sm" data-a="open">Editar</button><button type="button" class="b sm" data-a="dup">Duplicar</button><button type="button" class="b sm" data-a="del">Apagar</button></div></article>`).join(''):'<div class="empty"><p>Nenhum documento encontrado.</p><a class="b main" href="#criar">Ver modelos</a></div>';
@@ -98,9 +98,16 @@ function field(f,v){const[k,l,ty,,ex,hint]=f,id='f-'+k,h=hint?`<small>${esc(hint
   if(ty==='n')return`<label class="fld"><span>${esc(l)} <output id="o-${k}">${v[k]}</output></span><input type="range" id="${id}" data-k="${k}" min="${ex[0]}" max="${ex[1]}" value="${v[k]}"></label>`;
   if(ty==='i'){const has=(CUR.img||{})[k];return`<div class="fld"><span>${esc(l)}</span><div class="imgrow">${has?`<img src="${has}" alt="">`:'<i>Sem foto</i>'}<label class="b sm">Escolher foto<input type="file" accept="image/*" id="${id}" data-k="${k}" data-img="1"></label>${has?`<button type="button" class="b sm" data-rmimg="${k}">Remover</button>`:''}</div><small>Arraste a foto no documento para enquadrar. Toque nela para zoom.</small></div>`}
   return`<label class="fld"><span>${esc(l)}</span><input type="text" id="${id}" data-k="${k}" value="${esc(v[k])}">${h}</label>`}
-function form(){const t=TM[CUR.tid],v=vals(CUR),fs=t.f,fx=FX(t.fx||{}).filter(f=>f[2]!=='h');$('#ttype').textContent=t.cat+' · '+t.name;
+function switchLanguage(next){
+  if(!TM[CUR.tid].pt||!['pt','original'].includes(next)||CUR.language===next)return;
+  closeEd();clearTimeout(ct);commit();
+  changeDocumentLanguage(CUR,next);touch(CUR);form();render();clearTimeout(ct);commit();
+}
+function form(){const t=modelFor(CUR),v=vals(CUR),fs=t.f,fx=FX(t.fx||{}).filter(f=>f[2]!=='h');$('#ttype').textContent=t.cat+' · '+t.name;
   const cont=fs.filter(f=>'tai'.includes(f[2])),est=[...fs.filter(f=>!'tai'.includes(f[2])),...fx.filter(f=>f[0]==='fontOverride')];
-  $('#p-conteudo').innerHTML=cont.map(f=>field(f,v)).join('')||'<p class="note">Este modelo não tem textos.</p>';
+  const language=TM[CUR.tid].pt?`<label class="fld document-language"><span>Idioma do documento</span><select id="doc-language"><option value="pt" ${CUR.language!=='original'?'selected':''}>Português (tradução)</option><option value="original" ${CUR.language==='original'?'selected':''}>Original · ${t.o==='ee'?'Estoniano':'Russo'}</option></select><small>Altera os rótulos e textos de exemplo. Suas edições são mantidas.</small></label>`:'';
+  $('#p-conteudo').innerHTML=language+(cont.map(f=>field(f,v)).join('')||'<p class="note">Este modelo não tem textos.</p>');
+  $('#doc-language')?.addEventListener('change',e=>switchLanguage(e.target.value));
   $('#p-estilo').innerHTML=(est.map(f=>field(f,v)).join('')||'<p class="note">Este modelo não tem opções de estilo.</p>')+`<div class="fld"><span>Variação aleatória</span><button type="button" class="b sm" id="rnd2">Sortear manchas, rasgos e inclinação</button></div>`;
   $('#p-efeitos').innerHTML=`<div class="presets">${PRESETS.map(([n],i)=>`<button type="button" class="chip" data-preset="${i}">${n}</button>`).join('')}</div>`+fx.filter(f=>f[0]!=='fontOverride').map(f=>field(f,v)).join('');
   extras();showTab(TAB)}
@@ -119,7 +126,7 @@ onImg=()=>{for(const k in TH)if(!k.startsWith('tpl-'))delete TH[k];if(CUR)render
 function setRaw(k,val){CUR.v[k]=val;const fe=$('#f-'+k);if(fe&&fe.value!==val)fe.value=val;touch(CUR)}
 const KP=k=>{const m=String(k).match(/^(\w+)#(\d+)(@t)?$/);return m&&m[1]!=='L'?{f:m[1],i:+m[2],t:!!m[3]}:null};
 const LI=k=>{const m=String(k).match(/^L#(\d+)$/);return m?+m[1]:-1};
-const isChat=p=>p&&TM[CUR.tid].lp&&TM[CUR.tid].lp[p.f]&&TM[CUR.tid].lp[p.f].chat;
+const isChat=p=>p&&modelFor(CUR).lp?.[p.f]?.chat;
 function getV(k){const li=LI(k);if(li>=0)return(CUR.layers[li]||{}).text||'';const p=KP(k),v=vals(CUR);if(!p)return v[k];const raw=rows(v[p.f])[p.i]||'';if(isChat(p)){const o=pm(raw);return p.t?o.tm:o.text}return raw}
 function setV(k,val){const li=LI(k);if(li>=0){CUR.layers[li].text=val;touch(CUR);return}const p=KP(k);if(!p)return setRaw(k,val);const L=rows(vals(CUR)[p.f]);if(isChat(p)){const o=pm(L[p.i]||'');if(p.t)o.tm=val.replace(/[^\d:]/g,'').slice(0,5);else o.text=val.replace(/\n/g,' ');L[p.i]=um(o)}else L[p.i]=val.replace(/\n/g,' ');setRaw(p.f,L.join('\n'))}
 
@@ -131,7 +138,7 @@ function posEd(h){const r=cv.getBoundingClientRect(),d=desk.getBoundingClientRec
   edw.style.left=L+'px';edw.style.top=Tp+'px';edw.style.width=w+'px';if(!noTxt){ed.style.minHeight=Math.max(h.h*s+8,38)+'px';grow()}bar.classList.toggle('down',!noTxt&&Tp<70);bar.classList.toggle('flat',noTxt);bar.style.left='0px';const over=L+bar.offsetWidth-(d.width-8);if(over>0)bar.style.left=(-Math.min(over,L-8))+'px'}
 function closeEd(){EK=null;edw.hidden=true;hl.hidden=true;hl.classList.remove('sel')}
 const B=(op,l,cls='')=>`<button type="button" data-op="${op}" class="${cls}">${l}</button>`;
-function openEd(h){const t=TM[CUR.tid],v=vals(CUR),p=KP(h.k),li=LI(h.k);let label,btns='',txtOn=true;ed.style.background=ed.style.color=ed.style.borderRadius=ed.style.fontFamily='';EM=false;
+function openEd(h){const t=modelFor(CUR),v=vals(CUR),p=KP(h.k),li=LI(h.k);let label,btns='',txtOn=true;ed.style.background=ed.style.color=ed.style.borderRadius=ed.style.fontFamily='';EM=false;
   if(li>=0){const L=CUR.layers[li];if(!L)return;label=LT[L.t]||'Elemento';txtOn=['nota','carimbo','postit'].includes(L.t);EM=L.t!=='carimbo';btns=B('rl','↺','ic')+B('rr','↻','ic')+B('sm','−','ic')+B('sp','+','ic')+(LCOL[L.t]?B('lc','Cor'):'')+(L.t==='nota'?B('lf','Letra'):'')+B('ldup','Duplicar')+B('ldel','Apagar')}
   else if(h.k==='foto'){label='Foto';txtOn=false;const has=(CUR.img||{}).foto;btns=B('pf','Trocar foto')+(has?B('pz-','−','ic')+B('pz+','+','ic')+B('pc','Centralizar')+B('prm','Remover'):'')}
   else if(p){const lp=(t.lp||{})[p.f]||{};if(isChat(p)){const o=pm(rows(v[p.f])[p.i]||''),dark=v.tema==='escuro',sent=!o.sep&&!p.t&&o.pre==='>';label=p.t?'Hora':o.sep?'Separador':sent?'Mensagem enviada':'Mensagem recebida';
@@ -142,7 +149,7 @@ function openEd(h){const t=TM[CUR.tid],v=vals(CUR),p=KP(h.k),li=LI(h.k);let labe
   const s=cv.getBoundingClientRect().width/cv.width;ed.style.fontSize=(EM||p||li>=0?16:Math.max(16,Math.min(26,h.h*s*.62)))+'px';posEd(h);if(txtOn){ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)}}
 function reopen(k){render();const h=LAST.find(x=>x.k===k);if(h)openEd(h);else closeEd()}
 function lineOp(op){const p=KP(EK);if(!p)return;const L=rows(vals(CUR)[p.f]),n=p.i;if(op==='side'&&isChat(p)){const o=pm(L[n]||'');if(!o.sep){o.pre=o.pre==='>'?'<':'>';L[n]=um(o)}}
-  if(op==='add'){if(isChat(p)){const o=pm(L[n]||'');L.splice(n+1,0,um({pre:o.sep?'<':o.pre,tm:o.tm,text:'nova mensagem'}))}else L.splice(n+1,0,NOVA[CUR.tid]||'novo item')}if(op==='del')L.splice(n,1);
+  if(op==='add'){if(isChat(p)){const o=pm(L[n]||'');L.splice(n+1,0,um({pre:o.sep?'<':o.pre,tm:o.tm,text:'nova mensagem'}))}else L.splice(n+1,0,(CUR.language!=='original'&&CUR.tid==='ru_protokol'?'Pergunta: ...':CUR.language!=='original'&&CUR.tid==='ee_kirik'?'46;Nome;—;—;':NOVA[CUR.tid])||'novo item')}if(op==='del')L.splice(n,1);
   setRaw(p.f,L.join('\n'));closeEd();render();if(op==='del')return;const h=LAST.find(x=>x.k===p.f+'#'+(op==='add'?n+1:n));if(h){openEd(h);if(op==='add')ed.select()}}
 function layerOp(op){const i=LI(EK),L=CUR.layers[i];if(!L)return;if(op==='rl')L.r=(L.r||0)-.12;if(op==='rr')L.r=(L.r||0)+.12;if(op==='sm')L.s=clamp(.3,5,(L.s||1)/1.15);if(op==='sp')L.s=clamp(.3,5,(L.s||1)*1.15);
   if(op==='lc'){const cs=LCOL[L.t];L.c=cs[(cs.indexOf(L.c||cs[0])+1)%cs.length]}if(op==='lf'){const fs=HF;L.f=fs[(fs.indexOf(L.f||'Caveat')+1)%fs.length]}
@@ -202,7 +209,7 @@ $('#clear-models').addEventListener('click',()=>{for(const x of ['#q','#orif','#
 $('#q').addEventListener('input',gridT);$('#q2').addEventListener('input',()=>viewMeus(false));
 for(const id of ['#doc-origin','#doc-cat','#doc-folder','#doc-sort','#doc-favorites'])$(id).addEventListener('change',()=>viewMeus(false));
 $('#clear-docs').addEventListener('click',()=>{for(const x of ['#q2','#doc-origin','#doc-cat','#doc-folder'])$(x).value='';$('#doc-favorites').checked=false;$('#doc-sort').value='recent';viewMeus(false)});
-function createDoc(tid,options={}){const t=TM[tid];if(!t)throw Error('Modelo desconhecido');const n=DOCS.filter(d=>d.tid===tid).length;const d=validateDocument({seed:CUSTOM.has(tid)?91:undefined,...options,id:uid(),tid,name:options.name||t.name+(n?' '+(n+1):''),at:Date.now()});DOCS.push(d);persist(d);return d}
+function createDoc(tid,options={}){const t=TM[tid];if(!t)throw Error('Modelo desconhecido');const n=DOCS.filter(d=>d.tid===tid).length;const d=validateDocument({seed:CUSTOM.has(tid)?91:undefined,...options,language:options.language==='original'?'original':'pt',id:uid(),tid,name:options.name||t.name+(n?' '+(n+1):''),at:Date.now()});DOCS.push(d);persist(d);return d}
 $('#tgrid').addEventListener('click',e=>{const star=e.target.closest('[data-star]');if(star){const id=star.dataset.star;if(FAVORITES.has(id))FAVORITES.delete(id);else FAVORITES.add(id);saveFavorites();gridT();return}const b=e.target.closest('[data-t]');if(!b)return;const d=createDoc(b.dataset.t);location.hash='#d-'+d.id});
 $('#mgrid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=DOCS.find(x=>x.id===b.closest('.doc').dataset.id);if(!d)return;
   if(b.dataset.a==='open')location.hash='#d-'+d.id;
@@ -234,7 +241,7 @@ builder.addEventListener('submit',async e=>{e.preventDefault();try{const def=dra
 /* ---------- API pública: sem credenciais nem backend obrigatório ---------- */
 window.Arquivo=Object.freeze({
   ready,
-  async listTemplates(){await ready;return T.map(t=>({id:t.id,name:t.name,origin:t.o,category:t.cat,era:epoch(t),width:t.W,height:t.H,fields:fields(t).filter(f=>f[2]!=='h').map(([key,label,type,defaultValue,options])=>({key,label,type,defaultValue,options}))}))},
+  async listTemplates(language='pt'){await ready;return T.map(base=>{const t=modelFor({tid:base.id,language});return {id:t.id,name:language==='original'?(base.originalName||base.name):base.name,origin:t.o,category:t.cat,era:epoch(base),width:t.W,height:t.H,languages:base.pt?['pt','original']:['pt'],originalLanguage:base.pt?(t.o==='ee'?'et':'ru'):null,fields:fields(t).filter(f=>f[2]!=='h').map(([key,label,type,defaultValue,options])=>({key,label,type,defaultValue,options}))}})},
   async listDocuments(){await ready;return jsonCopy(DOCS)},
   async create(tid,options={}){await ready;if(HOST_MODE&&!hostAdapter)throw Error('Campanha não conectada');const d=createDoc(tid,options);await pending;if(saveError)throw Error('Documento não persistido; exporte um backup');return jsonCopy(d)},
   async open(id){await ready;if(!DOCS.some(d=>d.id===id))throw Error('Documento não encontrado');location.hash='#d-'+id},

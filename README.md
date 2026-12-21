@@ -8,6 +8,7 @@ Abra `index.html` em um navegador moderno ou sirva a pasta como site estático (
 
 - **Modelos:** busca sem distinção de acento, país, tipo, época, agrupamento e favoritos.
 - **Meus documentos:** pesquisa por nome, textos, campos, pasta e tags; filtro por tipo, origem e favoritos.
+- **Idioma do documento:** os 153 modelos estonianos e russos permitem escolher Português (tradução, padrão para novos documentos) ou Original (estoniano/russo) na aba Conteúdo. A troca preserva as edições e os efeitos; textos personalizados não são traduzidos automaticamente. Os documentos antigos sem idioma mantêm sua versão original.
 - **Editor:** edite no papel ou no painel; ajuste fotos, escolha fontes globais ou manuscritas, aplique manchas, água, rugas, desbotamento, poeira, sangue, bordas rasgadas/queimadas e cantos arrancados; inclua 44 símbolos PNG transparentes ou importe seus próprios; undo/redo; copie a imagem ou exporte PNG/PDF.
 - **Criar modelo:** escolha entre 9 layouts (relatório, tabela, carta, etiqueta, clínico, certidão, cartão, digital e memorando), título, cor, símbolo e campos personalizados (texto, parágrafo, tabela). O resultado é reutilizável e pode ser exportado no backup.
 - **Organização:** no painel do editor, abra "Organização do documento" e coloque o nome da campanha/pasta, tags e favorito.
@@ -28,6 +29,7 @@ O PDF é um documento de uma página com raster de alta resolução, não um PDF
 - `templates/{ee,ru}/instituicoes.js`: 76 modelos institucionais adicionais; `templates/{ee,ru}/arquivo-historico.js`: mais 10 registros históricos.
 - `symbols.js`, `assets/symbols/`: biblioteca PNG original, com busca e importação de imagens.
 - [PESQUISA.md](PESQUISA.md): referências e critérios para os adereços.
+- `templates/pt/`: variantes em português dos modelos da Estônia e Rússia, com os mesmos IDs e chaves de campos.
 - `templates/custom.js`, `templates/realism.js`: layouts declarativos e registro de modelos próprios.
 - `storage.js`: IndexedDB e migração.
 - `export.js`: gerador PDF local.
@@ -40,6 +42,8 @@ Para novos modelos programáticos, adicione um arquivo sob `templates/<origem>/`
 Consulte [INTEGRACAO.md](INTEGRACAO.md). O Arquivo expõe uma API JavaScript e um formato de backup validado. É possível usá-lo como componente do OpenRPG, gerar conteúdo por IA fora do aplicativo ou conectar o armazenamento remoto do OpenRPG. Não há backend ou chave de IA embutidos. O modo campanha do OpenRPG utiliza um adaptador isolado, com autorização no Supabase do OpenRPG.
 
 ## Testes
+
+Para conferir as variantes de idioma sem dependências de navegador: `node tests/languages.mjs`.
 
 Com Playwright e Chromium disponíveis (por exemplo, `npm install --no-save playwright` e `npx playwright install chromium`), execute o servidor estático e rode:
 

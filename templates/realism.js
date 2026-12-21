@@ -6,7 +6,8 @@ function drawInstitutional(c,v,r,W,H,config) {
   const sans='"Arimo", "Noto Sans", sans-serif', serif='"PT Serif", "Noto Serif", serif', typed='"Courier Prime", "PT Mono", monospace';
   const base=profile==='typewriter'?typed:archive||origin==='ru'||cert?serif:sans, ink=copy?'#292b2a':'#252828', muted=copy?'#4e4e4e':'#5c6462';
   const accent=copy?'#4e5050':v.color, pad=card?34:ticket?36:62, cw=W-pad*2;
-  const labelLang=origin==='ee'?{ref:'Viide',date:'Kuupäev',page:'Lehekülg',spec:'SFL NÄIDIS · EI OLE AMETLIK DOKUMENT',signature:'Koostaja / märge',end:'Dokumendi lõpp',record:'Väljavõte',access:'Kasutus: rollimäng'}:origin==='ru'?{ref:'№ дела',date:'Дата',page:'Страница',spec:'SFL ОБРАЗЕЦ · НЕ ОФИЦИАЛЬНЫЙ ДОКУМЕНТ',signature:'Составитель / отметка',end:'Конец документа',record:'Выписка',access:'Для ролевой игры'}:{ref:'Referência',date:'Data',page:'Página',spec:'SFL · DOCUMENTO FICTÍCIO DE RPG',signature:'Responsável / observação',end:'Fim do documento',record:'Registro',access:'Uso em jogo'};
+  const original=config.language==='original';
+  const labelLang=original&&origin==='ee'?{ref:'Viide',date:'Kuupäev',page:'Lehekülg',spec:'SFL NÄIDIS · EI OLE AMETLIK DOKUMENT',signature:'Koostaja / märge',end:'Dokumendi lõpp',record:'Väljavõte',access:'Kasutus: rollimäng'}:original&&origin==='ru'?{ref:'№ дела',date:'Дата',page:'Страница',spec:'SFL ОБРАЗЕЦ · НЕ ОФИЦИАЛЬНЫЙ ДОКУМЕНТ',signature:'Составитель / отметка',end:'Конец документа',record:'Выписка',access:'Для ролевой игры'}:{ref:'Referência',date:'Data',page:'Página',spec:'SFL · DOCUMENTO FICTÍCIO DE RPG',signature:'Responsável / observação',end:'Fim do documento',record:'Registro',access:'Uso em jogo'};
   const paper=archive?'#f0e6d2':copy?'#f4f4f2':screen?'#f9fafb':cert?'#fbf9f3':'#fdfcf9';
   c.fillStyle=paper;c.fillRect(0,0,W,H);
   const line=(x,y,x2,y2,col='#b9bdbb',w=1)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()};
@@ -55,7 +56,7 @@ function drawInstitutional(c,v,r,W,H,config) {
   if(screen){band(pad,y-18,cw,25,'#e9eef1');text(labelLang.record,pad+8,y,cw-16,13,600,muted,'left',sans);y+=33}
   c.__k='heading';y=block(v.heading,pad,y,cw,ticket?25:cert?33:27,ticket?30:35,700,ink,archive||cert?serif:sans,centred);c.__k=null;y+=18;
   if(cert){line(pad+cw*.17,y-8,W-pad-cw*.17,y-8,'#b5ad98');y+=17}
-  if(medical){band(pad,y-8,cw,22,'#e4ebe8');text(origin==='ee'?'Kande andmed':origin==='ru'?'Сведения о записи':'Dados do registro',pad+7,y+8,cw-14,13,700,accent,'left',sans);y+=26}
+  if(medical){band(pad,y-8,cw,22,'#e4ebe8');text(original&&origin==='ee'?'Kande andmed':original&&origin==='ru'?'Сведения о записи':'Dados do registro',pad+7,y+8,cw-14,13,700,accent,'left',sans);y+=26}
   // Keep related short metadata fields side by side on full-size records, with full-width narratives.
   for(let i=0;i<config.fields.length;i++){
     const f=config.fields[i],n=config.fields[i+1];

@@ -73,3 +73,24 @@ O adaptador faz uma importação inicial por ID e data de alteração e salva as
 ### Documentos fictícios
 
 Os modelos de identificação, laudos e documentos oficiais são adereços de RPG, com marcas de ficção e/ou instituições inventadas; não devem ser usados como documentos reais.
+
+## Integração de campanha (v4)
+
+Use a aba **Documentos** no OpenRPG após aplicar `schema_etapa40_documentos.sql` naquele projeto. Ambas as páginas devem estar hospedadas na mesma origem (os dois GitHub Pages da conta, em `/Open-Rpg/` e `/Documentos-/`). A URL do editor é `../Documentos-/index.html?embed=1&openrpg=1`.
+
+Nesse modo, a base local do Arquivo **não é lida nem gravada**. O frame começa bloqueado, aguardando um adaptador. O host autentica o usuário, confere o mestre da campanha e fornece operações já limitadas ao ID da campanha. A proteção efetiva é RLS no Supabase, não o parâmetro na URL ou a interface.
+
+```js
+await iframe.contentWindow.Arquivo.ready;
+await iframe.contentWindow.Arquivo.connectCampaign({
+  load: () => loadPrivateCampaignBackup(),
+  saveDocument: doc => savePrivateDraft(doc),
+  deleteDocument: id => deletePrivateDraft(id),
+  saveTemplate: tpl => savePrivateTemplate(tpl),
+  publish: async (doc, pngBlob) => confirmAndPublishSnapshot(doc, pngBlob)
+});
+```
+
+`connectCampaign` conecta uma vez por instância de iframe, carregando apenas os dados remotos daquela campanha. As alterações são agrupadas e salvas com atraso de 750 ms. `flushCampaign()` aguarda gravações; `campaignPending()` sinaliza alterações pendentes. O botão **Salvar rascunho** tenta sincronizar imediatamente. O botão **Disponibilizar aos jogadores** gera uma imagem da versão atual e devolve o resultado da confirmação do host. O host guarda a imagem publicada separada do JSON editável e só permite acesso à audiência selecionada.
+
+Para trocar de campanha recrie o iframe; não reutilize o adaptador ou chame `connectSync` nesse modo. Não compartilhe credenciais do Supabase com o editor. O Arquivo independente e seus backups continuam funcionando normalmente; importação do JSON dentro do modo campanha é explícita. As alterações não sincronizadas podem ser perdidas ao fechar a página, portanto confirme o status de salvamento ou exporte o backup.

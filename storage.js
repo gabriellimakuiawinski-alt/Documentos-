@@ -2,11 +2,13 @@
 const ArquivoStorage = (() => {
   const KEY = 'arquivo-v2', FALLBACK = 'arquivo-v3-fallback';
   let db, local = false;
+  const isolated=new URLSearchParams(location.search).get('openrpg')==='1';
   const legacy = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
   const fallback = () => { try { return JSON.parse(localStorage.getItem(FALLBACK)) || {docs: legacy(), templates: []}; } catch { return {docs: legacy(), templates: []}; } };
   const request = r => new Promise((resolve, reject) => { r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); });
   const txDone = tx => new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Transação interrompida'));});
   async function init() {
+    if(isolated)return {docs:[],templates:[],mode:'campanha'};
     try {
       db = await new Promise((resolve,reject)=>{
         const r=indexedDB.open('arquivo-rpg',1);
@@ -26,6 +28,7 @@ const ArquivoStorage = (() => {
     } catch(e) { console.warn('Arquivo: IndexedDB indisponível',e);local=true;return {...fallback(),mode:'localStorage'}; }
   }
   async function mutate(store,id,value) {
+    if(isolated)return; // Campaign mode never reads or writes the standalone local database.
     if(local){const s=fallback(), a=s[store]||[];s[store]=a.filter(x=>x.id!==id);if(value)s[store].push(value);localStorage.setItem(FALLBACK,JSON.stringify(s));return;}
     const tx=db.transaction(store,'readwrite'), done=txDone(tx), s=tx.objectStore(store);
     value?s.put(value):s.delete(id);await done;

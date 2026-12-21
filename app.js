@@ -1,6 +1,20 @@
 /* Arquivo — interface: galeria, meus documentos e editor */
 {
 let DOCS=[], CUR=null, DL=null, remoteAdapter=null, storageMode='IndexedDB';
+const HOST_MODE=new URLSearchParams(location.search).get('openrpg')==='1';
+let hostAdapter=null,hostTimer=null,hostFlush=null,hostDirty=new Map();
+if(HOST_MODE)$('#campaign-lock').hidden=false;
+function markHost(kind,id,data){if(!HOST_MODE||!hostAdapter)return;if(kind==='delete')hostDirty.delete('doc:'+id);hostDirty.set(kind+':'+id,{kind,id,data:data?jsonCopy(data):null});sync('Rascunho alterado · salvando…');clearTimeout(hostTimer);hostTimer=setTimeout(()=>flushHost().catch(()=>{}),750)}
+async function flushHost(){if(!hostAdapter)throw Error('Campanha não conectada');clearTimeout(hostTimer);await pending;
+  if(hostFlush){await hostFlush;if(!hostDirty.size)return}
+  const job=(async()=>{while(hostDirty.size){const [key,item]=hostDirty.entries().next().value;
+    if(item.kind==='doc')await hostAdapter.saveDocument(item.data);else if(item.kind==='delete')await hostAdapter.deleteDocument(item.id);else await hostAdapter.saveTemplate(item.data);
+    if(hostDirty.get(key)===item)hostDirty.delete(key);
+  }sync('Rascunhos salvos na campanha')})();
+  hostFlush=job;try{await job}catch(e){sync('Falha na campanha · tente Salvar rascunho');throw e}finally{if(hostFlush===job)hostFlush=null}
+}
+if(HOST_MODE)addEventListener('beforeunload',e=>{if(hostDirty.size||hostFlush){e.preventDefault();e.returnValue=''}});
+
 let readyResolve;const ready=new Promise(r=>readyResolve=r);
 const favoriteKey='arquivo-favoritos';let FAVORITES=new Set();
 try{FAVORITES=new Set(JSON.parse(localStorage.getItem(favoriteKey))||[])}catch{}
@@ -15,15 +29,15 @@ const clamp=(a,b,x)=>Math.max(a,Math.min(b,x));
 const sync=t=>{$('#sync').textContent=t;$('#mobile-sync').textContent=t};
 let pending=Promise.resolve(), saveError=false;
 function queueStorage(work){const job=pending.catch(()=>{}).then(work);pending=job.catch(e=>{saveError=true;sync('Falha ao salvar · exporte um backup');console.error(e)});return job;}
-function persist(d,remote=true){const snapshot=jsonCopy(d);delete snapshot.fresh;sync('Salvando…');return queueStorage(async()=>{await ArquivoStorage.putDoc(snapshot);saveError=false;sync(storageMode==='IndexedDB'?'Salvo neste dispositivo':'Salvo localmente · faça backups');if(remoteAdapter&&remote)try{await remoteAdapter.saveDocument(snapshot);sync('Salvo localmente e no OpenRPG')}catch(e){sync('Salvo localmente · sincronização falhou');console.warn(e)}})}
-function remove(d){DOCS=DOCS.filter(x=>x!==d);delete HIST[d.id];delete TH[thumbKey(d)];queueStorage(async()=>{await ArquivoStorage.removeDoc(d.id);if(remoteAdapter)try{await remoteAdapter.deleteDocument(d.id)}catch(e){sync('Excluído localmente · sincronização falhou');console.warn(e)}})}
+function persist(d,remote=true){const snapshot=jsonCopy(d);delete snapshot.fresh;if(HOST_MODE){if(remote)markHost('doc',snapshot.id,snapshot);return Promise.resolve()}sync('Salvando…');return queueStorage(async()=>{await ArquivoStorage.putDoc(snapshot);saveError=false;sync(storageMode==='IndexedDB'?'Salvo neste dispositivo':'Salvo localmente · faça backups');if(remoteAdapter&&remote)try{await remoteAdapter.saveDocument(snapshot);sync('Salvo localmente e no OpenRPG')}catch(e){sync('Salvo localmente · sincronização falhou');console.warn(e)}})}
+function remove(d){DOCS=DOCS.filter(x=>x!==d);delete HIST[d.id];delete TH[thumbKey(d)];if(HOST_MODE){markHost('delete',d.id);return}queueStorage(async()=>{await ArquivoStorage.removeDoc(d.id);if(remoteAdapter)try{await remoteAdapter.deleteDocument(d.id)}catch(e){sync('Excluído localmente · sincronização falhou');console.warn(e)}})}
 function touch(d,noHist){d.at=Date.now();delete d.fresh;persist(d);if(!noHist)commitSoon()}
 function backup(docs=DOCS){return {format:'arquivo-rpg',version:3,templates:[...CUSTOM.values()].map(jsonCopy),docs:docs.filter(d=>!d.fresh).map(jsonCopy)}}
 async function importData(raw,remote=false) {
   let count=0,skipped=0;const docs=Array.isArray(raw)?raw:raw?.docs;
   if(!Array.isArray(docs))throw Error('O JSON precisa conter docs (ou uma lista legada).');
   if(raw?.format&&raw.format!=='arquivo-rpg')throw Error('Formato de backup não reconhecido');
-  for(const source of Array.isArray(raw?.templates)?raw.templates:[]){try{const clean=cleanTemplate(source);const old=CUSTOM.get(clean.id);if(old&&JSON.stringify(old)!==JSON.stringify(clean))throw Error('Modelo conflitante');const t=registerCustom(clean);await ArquivoStorage.putTemplate(t);if(remoteAdapter&&!remote&&remoteAdapter.saveTemplate)await remoteAdapter.saveTemplate(t)}catch(e){skipped++;console.warn(e)}}
+  for(const source of Array.isArray(raw?.templates)?raw.templates:[]){try{const clean=cleanTemplate(source);const old=CUSTOM.get(clean.id);if(old&&JSON.stringify(old)!==JSON.stringify(clean))throw Error('Modelo conflitante');const t=registerCustom(clean);await ArquivoStorage.putTemplate(t);if(HOST_MODE&&!remote)markHost('template',t.id,t);if(remoteAdapter&&!remote&&remoteAdapter.saveTemplate)await remoteAdapter.saveTemplate(t)}catch(e){skipped++;console.warn(e)}}
   for(const source of docs){try{const d=validateDocument(source);const i=DOCS.findIndex(x=>x.id===d.id);if(i>=0&&(DOCS[i].at||0)>=(d.at||0)){skipped++;continue}if(i>=0){if(CUR===DOCS[i]){skipped++;continue}DOCS[i]=d}else DOCS.push(d);await persist(d,!remote);count++}catch(e){skipped++;console.warn(e)}}
   return {count,skipped};
 }
@@ -216,21 +230,26 @@ $('#custom-close').addEventListener('click',()=>dialog.close());
 $('#custom-add').addEventListener('click',()=>{addBuilderField();preview()});
 customFields.addEventListener('click',e=>{if(e.target.closest('.cf-remove')&&customFields.children.length>1){e.target.closest('.builder-field').remove();preview()}});
 builder.addEventListener('input',preview);builder.addEventListener('change',preview);
-builder.addEventListener('submit',async e=>{e.preventDefault();try{const def=draftTemplate('custom_'+uid());await ArquivoStorage.putTemplate(def);registerCustom(def);if(remoteAdapter?.saveTemplate)try{await remoteAdapter.saveTemplate(def)}catch(err){sync('Modelo salvo localmente · sincronização falhou')}dialog.close();location.hash='#criar';viewCriar();$('#only-custom').checked=true;$('#only-favorites').checked=false;for(const k of ['#q','#orif','#catf','#era-filter'])$(k).value='';gridT()}catch(err){$('#custom-status').textContent=err.message}});
+builder.addEventListener('submit',async e=>{e.preventDefault();try{const def=draftTemplate('custom_'+uid());await ArquivoStorage.putTemplate(def);registerCustom(def);if(HOST_MODE)markHost('template',def.id,def);if(remoteAdapter?.saveTemplate)try{await remoteAdapter.saveTemplate(def)}catch(err){sync('Modelo salvo localmente · sincronização falhou')}dialog.close();location.hash='#criar';viewCriar();$('#only-custom').checked=true;$('#only-favorites').checked=false;for(const k of ['#q','#orif','#catf','#era-filter'])$(k).value='';gridT()}catch(err){$('#custom-status').textContent=err.message}});
 /* ---------- API pública: sem credenciais nem backend obrigatório ---------- */
 window.Arquivo=Object.freeze({
   ready,
   async listTemplates(){await ready;return T.map(t=>({id:t.id,name:t.name,origin:t.o,category:t.cat,era:epoch(t),width:t.W,height:t.H,fields:fields(t).filter(f=>f[2]!=='h').map(([key,label,type,defaultValue,options])=>({key,label,type,defaultValue,options}))}))},
   async listDocuments(){await ready;return jsonCopy(DOCS)},
-  async create(tid,options={}){await ready;const d=createDoc(tid,options);await pending;if(saveError)throw Error('Documento não persistido; exporte um backup');return jsonCopy(d)},
+  async create(tid,options={}){await ready;if(HOST_MODE&&!hostAdapter)throw Error('Campanha não conectada');const d=createDoc(tid,options);await pending;if(saveError)throw Error('Documento não persistido; exporte um backup');return jsonCopy(d)},
   async open(id){await ready;if(!DOCS.some(d=>d.id===id))throw Error('Documento não encontrado');location.hash='#d-'+id},
   async renderPNG(doc,scale=3){await ready;return toBlob(validateDocument(doc),Math.max(1,Math.min(4,Number(scale)||3)))},
   async renderPDF(doc,scale=3){await ready;return canvasPDF(await renderCanvas(validateDocument(doc),Math.max(1,Math.min(4,Number(scale)||3))))},
   async export(){await ready;return backup()},
-  async import(raw){await ready;const result=await importData(raw);route();return result},
-  async connectSync(adapter){await ready;if(!adapter||!['load','saveDocument','deleteDocument','saveTemplate'].every(k=>typeof adapter[k]==='function'))throw Error('Adaptador incompleto');await pending;const state=await adapter.load();await importData(state,true);remoteAdapter=adapter;for(const t of CUSTOM.values())await adapter.saveTemplate(jsonCopy(t));for(const d of DOCS)await adapter.saveDocument(jsonCopy(d));sync('Arquivo local · OpenRPG conectado');route()},
+  async import(raw){await ready;if(HOST_MODE&&!hostAdapter)throw Error('Campanha não conectada');const result=await importData(raw);route();return result},
+  async connectSync(adapter){await ready;if(HOST_MODE)throw Error('Use connectCampaign no modo campanha');if(!adapter||!['load','saveDocument','deleteDocument','saveTemplate'].every(k=>typeof adapter[k]==='function'))throw Error('Adaptador incompleto');await pending;const state=await adapter.load();await importData(state,true);remoteAdapter=adapter;for(const t of CUSTOM.values())await adapter.saveTemplate(jsonCopy(t));for(const d of DOCS)await adapter.saveDocument(jsonCopy(d));sync('Arquivo local · OpenRPG conectado');route()},
+  async connectCampaign(adapter){await ready;if(!HOST_MODE||window.parent===window)throw Error('Abra pelo OpenRPG');if(hostAdapter)throw Error('Já conectado a uma campanha');if(!adapter||!['load','saveDocument','deleteDocument','saveTemplate','publish'].every(k=>typeof adapter[k]==='function'))throw Error('Adaptador de campanha incompleto');const state=await adapter.load();await importData(state,true);hostAdapter=adapter;$('#campaign-lock').hidden=true;$('#campaign-save').hidden=false;$('#campaign-publish').hidden=false;sync('Rascunhos da campanha');route()},
+  async flushCampaign(){if(!HOST_MODE)throw Error('Não está em uma campanha');return flushHost()},
+  campaignPending(){return HOST_MODE&&(!!hostDirty.size||!!hostFlush)},
   disconnectSync(){remoteAdapter=null;sync('Salvo neste dispositivo')}
 });
+$('#campaign-save').addEventListener('click',async()=>{try{await flushHost();$('#msg').textContent='Rascunho salvo na campanha.'}catch(e){$('#msg').textContent=e.message||'Falha ao salvar rascunho.'}});
+$('#campaign-publish').addEventListener('click',async()=>{if(!CUR||!hostAdapter)return;const b=$('#campaign-publish');b.disabled=true;try{const doc=jsonCopy(CUR);await flushHost();const png=await toBlob(doc,2);const shared=await hostAdapter.publish(doc,png);$('#msg').textContent=shared?'Documento disponibilizado aos jogadores.':'Publicação cancelada; rascunho preservado.'}catch(e){$('#msg').textContent=e.message||'Não foi possível preparar a publicação.'}finally{b.disabled=false}});
 const FL=[...new Set([...DOC_FONTS,...HF].map(f=>'20px '+JSON.stringify(f))),'36px Caveat','22px "Homemade Apple"','40px "Reenie Beanie"','24px "Nothing You Could Do"','19px "Rock Salt"','26px "Permanent Marker"','34px "Marck Script"','32px Neucha','20px "Special Elite"','700 20px "Courier Prime"','400 20px "Courier Prime"','italic 700 20px "Old Standard TT"','400 20px "Old Standard TT"','italic 400 20px "Old Standard TT"','900 40px "Playfair Display"','400 30px "Playfair Display"','400 20px Roboto','700 20px Roboto','800 20px Archivo','600 20px Archivo','400 20px Archivo','900 20px Archivo','700 20px "Archivo Narrow"','400 21px "IM Fell English"','40px "Great Vibes"','600 20px Cinzel','700 20px Cinzel','26px VT323','400 20px "PT Serif"','700 20px "PT Serif"','400 20px "PT Sans"','700 20px "PT Sans"','400 20px "PT Mono"','700 20px Oswald','400 20px Oswald','40px Rye','40px UnifrakturMaguntia','Привет 20px "PT Serif"'];
-(async()=>{try{const state=await ArquivoStorage.init();storageMode=state.mode;for(const raw of state.templates||[])try{registerCustom(raw)}catch(e){console.warn(e)}DOCS=(state.docs||[]).filter(d=>d&&TM[d.tid]&&cleanId(d.id)).map(validateDocument);await Promise.all(SYMBOLS.map(x=>{const im=IMGC[x.file]||new Image();IMGC[x.file]=im;im.src=x.file;return im.decode().catch(()=>{})}));await Promise.all(FL.map(f=>document.fonts.load(f.includes('Привет')?'20px "PT Serif"':f,'Aa Привет õäöü').catch(()=>{})));sync(storageMode==='IndexedDB'?'Salvo neste dispositivo':'Modo local · faça backups');route();readyResolve()}catch(e){sync('Falha ao abrir o arquivo');console.error(e);readyResolve()}})();
+(async()=>{try{const state=await ArquivoStorage.init();storageMode=state.mode;for(const raw of state.templates||[])try{registerCustom(raw)}catch(e){console.warn(e)}DOCS=(state.docs||[]).filter(d=>d&&TM[d.tid]&&cleanId(d.id)).map(validateDocument);await Promise.all(SYMBOLS.map(x=>{const im=IMGC[x.file]||new Image();IMGC[x.file]=im;im.src=x.file;return im.decode().catch(()=>{})}));await Promise.all(FL.map(f=>document.fonts.load(f.includes('Привет')?'20px "PT Serif"':f,'Aa Привет õäöü').catch(()=>{})));sync(HOST_MODE?'Aguardando campanha':storageMode==='IndexedDB'?'Salvo neste dispositivo':'Modo local · faça backups');route();readyResolve()}catch(e){sync('Falha ao abrir o arquivo');console.error(e);readyResolve()}})();
 }

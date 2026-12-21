@@ -4,200 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arquivo — documentos de RPG</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@700&family=Caveat:wght@500&family=Homemade+Apple&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Rock+Salt&family=Permanent+Marker&family=Marck+Script&family=Neucha&family=Special+Elite&family=Courier+Prime:wght@400;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@400;700;900&family=Roboto:wght@400;500;600;700&family=IM+Fell+English&family=Great+Vibes&family=Cinzel:wght@600;700&family=VT323&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&family=PT+Mono&family=Oswald:wght@400;500;700&family=Rye&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/fonts-extra.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/interface.css">
 <style>
-/* VOICE: arquivo de casos de uma investigação paranormal; sóbrio, tátil, rápido de usar.
-   IDEA: uma gaveta de arquivo: fichas de modelos, a pasta do mestre e a mesa onde o documento é montado.
-   PICTURE: os documentos de verdade em miniatura sobre feltro escuro; no editor, o documento grande sobre a mesa.
-   COLOUR and TYPE: grafite quente e papel envelhecido, vermelho-lacre como acento; Special Elite para títulos, Archivo para a interface.
-   LAYOUT: barra fixa; galeria em grade com filtros por origem e categoria; editor com mesa à esquerda e painel em abas. */
-:root{color-scheme:light dark;--bg:light-dark(#ebe6dc,#111312);--bg2:light-dark(#e2dccf,#171a18);--panel:light-dark(#f7f3eb,#1b1e1c);--ink:light-dark(#1c1b19,#ece7dc);--mute:light-dark(#625d54,#a19c91);--line:light-dark(#d3ccbe,#2c302d);--acc:#b3261e;--acc2:light-dark(#8c1d17,#e0574e);--desk:#232523;--paper:#efe6d2}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(4vw,16px)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand svg{width:34px;height:34px;flex:none}
-.brand b{font:400 28px/1 "Special Elite",monospace}
-.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:12px;padding:4px}
-.tabs a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:9px;text-decoration:none;font-weight:600}
-.tabs a[aria-current=page]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-#cnt{font-size:12px;background:var(--acc);color:#fff;border-radius:20px;padding:0 7px;line-height:20px}#cnt:empty{display:none}
-#sync{margin-left:auto;font-size:13px;color:var(--mute)}
-.view{padding:0 max(4vw,16px) 56px;max-width:1440px;margin:0 auto}
-.view[hidden]{display:none}
-/* galeria */
-.hero{display:grid;gap:14px;padding:34px 0 18px}
-.hero h1{font:400 clamp(32px,5vw,52px)/1.05 "Special Elite",monospace;margin:0;text-wrap:balance}
-.hero p{margin:0;color:var(--mute);max-width:60ch;font-size:17px}
-.search{position:relative;max-width:720px}
-.search input{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 18px 0 48px;font:17px Archivo,sans-serif}
-.search svg{position:absolute;left:16px;top:17px;width:20px;height:20px;opacity:.55}
-h2.gh{font:400 22px/1.1 "Special Elite",monospace;margin:30px 0 12px;display:flex;align-items:baseline;gap:8px}
-h2.gh span{font:500 14px Archivo,sans-serif;color:var(--mute)}
-.filters{display:grid;gap:8px;position:sticky;top:61px;z-index:10;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font:600 14px Archivo,sans-serif;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
-.chip span{color:var(--mute);font-weight:500}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip[aria-pressed=true] span{color:inherit;opacity:.65}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px 14px}
-.card{display:flex;flex-direction:column;gap:8px;text-align:left;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer}
-.card b{font-size:15px;line-height:1.25;font-weight:600}
-.th{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--desk) radial-gradient(circle at 30% 18%,#3b3e39,transparent 65%);border-radius:14px;padding:12px;overflow:hidden;outline:2px solid transparent;transition:outline-color .15s,transform .18s}
-.th img{max-width:100%;max-height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s}.th img.in,.mini .th img,.doc .th img{opacity:1}
-.ob{position:absolute;left:8px;top:8px;font:700 11px/1 Archivo,sans-serif;letter-spacing:.02em;background:rgba(0,0,0,.6);color:#f1e7d3;padding:5px 7px;border-radius:6px;font-style:normal}
-.card:hover .th,.card:focus-visible .th{outline-color:var(--acc);transform:translateY(-2px)}
-.card:focus-visible{outline:none}
-#recent{margin-top:4px}
-#rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.mini{display:flex;gap:12px;align-items:center;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
-.mini .th{width:86px;flex:none;padding:5px;border-radius:9px}
-.mini b{display:block;font-size:15px;line-height:1.2}.mini small{color:var(--mute);font-size:13px}
-.mini:hover{border-color:var(--acc)}
-.doc .nm{font:600 15px Archivo,sans-serif;border:1px solid transparent;background:none;color:var(--ink);padding:4px 6px;border-radius:8px;margin:0 -6px}
-.doc .nm:hover,.doc .nm:focus{border-color:var(--line);background:var(--panel)}
-.doc small{color:var(--mute);font-size:13px;margin-top:-6px}
-.ca{display:flex;gap:6px}
-.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:600 15px Archivo,sans-serif;text-decoration:none;white-space:nowrap}
-.b:hover{border-color:var(--mute)}
-.b.sm{min-height:38px;padding:0 12px;font-size:14px}
-.b.main,.b.warn{background:var(--acc);color:#fff;border-color:var(--acc)}
-.b.ic{min-width:44px;padding:0}
-.b:disabled{opacity:.4;cursor:default}
-.b[hidden]{display:none}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.empty{padding:40px 0;color:var(--mute);display:grid;gap:14px;justify-items:start;max-width:520px}
-.empty p{margin:0}
-.mbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:28px 0 18px}
-.mbar h1{font:400 34px/1 "Special Elite",monospace;margin:0 auto 0 0}
-.mbar input{flex:0 1 320px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;font:16px Archivo,sans-serif}
-.bk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:32px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-.bk label.b{position:relative;overflow:hidden}.bk input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
-/* editor */
-.etop{position:sticky;top:61px;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
-#nm{flex:1 1 220px;font:400 24px/1.2 "Special Elite",monospace;background:none;border:1px solid transparent;border-radius:10px;padding:6px 10px;color:var(--ink);min-height:46px}
-#nm:hover,#nm:focus{border-color:var(--line);background:var(--panel)}
-#ttype{color:var(--mute);font-size:13px;width:100%;order:9;padding-left:4px}
-.ew{display:grid;gap:18px}
-@media(min-width:980px){.ew{grid-template-columns:minmax(0,1fr) 400px}.stage{position:sticky;top:140px;align-self:start}#ttype{width:auto;order:0}}
-.desk{position:relative;background:var(--desk) radial-gradient(circle at 30% 18%,#3b3e39,transparent 60%);border-radius:18px;padding:clamp(10px,2vw,26px);display:grid;place-items:center;min-height:340px}
-.desk.zoomed{display:block;overflow:auto;max-height:80vh}
-#cv{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;touch-action:none}
-.desk.zoomed #cv{max-width:none;max-height:none}
-#hl{position:absolute;border:2px dashed #e3b04b;border-radius:5px;pointer-events:none;z-index:4}
-#hl.sel{border:2px solid #e3b04b;box-shadow:0 0 0 4000px rgba(0,0,0,.0)}
-#edw{position:absolute;z-index:5}
-#hl[hidden],#edw[hidden],#ed[hidden]{display:none}
-.edbar{position:absolute;left:0;bottom:calc(100% + 6px);display:flex;gap:4px;align-items:center;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 40px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 10px;box-shadow:0 10px 26px rgba(0,0,0,.38)}
-.edbar.down{bottom:auto;top:calc(100% + 6px)}
-.edbar.flat{position:static}
-#edl{font-size:13px;color:var(--mute);font-weight:600;margin-right:4px}
-.edbar button{min-height:40px;min-width:40px;padding:0 10px;font:600 14px Archivo,sans-serif;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.edbar button.ic{font-size:18px;padding:0}
-.edbar button.ok{background:var(--acc);border-color:var(--acc);color:#fff}
-#ed{display:block;width:100%;font:16px/1.35 Archivo,sans-serif;border:2px solid #e3b04b;border-radius:7px;padding:5px 9px;background:rgba(255,255,255,.97);color:#161616;resize:none;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.4);outline:none}
-.tip{margin:10px 2px 0;font-size:14px;color:var(--mute)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.acts select{min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;font:15px Archivo,sans-serif}
-#msg{min-height:1.5em;margin:8px 2px 0;color:var(--mute);font-size:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.tabs2{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
-.tabs2 button{min-height:50px;border:0;background:none;color:var(--mute);font:600 14px Archivo,sans-serif;cursor:pointer;border-bottom:3px solid transparent}
-.tabs2 button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
-.pane{padding:18px}
-.pane[hidden]{display:none}
-.pane h4{margin:18px 0 8px;font-size:14px;color:var(--mute)}
-.fld{display:grid;gap:5px;margin-bottom:14px}
-.fld>span{font-size:14px;font-weight:600}
-.fld small{color:var(--mute);font-size:13px}
-.fld input[type=text],.fld textarea,.fld select{width:100%;min-height:44px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Archivo,sans-serif}
-.fld textarea{resize:vertical;line-height:1.45}
-.fld.row2{grid-template-columns:1fr auto;align-items:center}
-.fld input[type=color]{width:56px;height:40px;border:1px solid var(--line);border-radius:9px;background:none;padding:2px}
-.fld input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
-.fld .b{justify-self:start}
-.imgrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.imgrow img{width:54px;height:54px;object-fit:cover;border-radius:8px}
-.imgrow i{font-size:13px;color:var(--mute)}
-.imgrow label.b{position:relative;overflow:hidden}.imgrow input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
-.chk{display:flex;align-items:center;gap:10px;min-height:40px;margin-bottom:8px;font-size:15px;font-weight:600;cursor:pointer}
-.chk input{width:22px;height:22px;accent-color:var(--acc)}
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
-.pb{display:grid;gap:4px;justify-items:center;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 12px Archivo,sans-serif;cursor:pointer;text-align:center}
-.pb:hover{border-color:var(--acc)}
-.pb canvas{width:72px;height:56px;border-radius:6px}
-.ll{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.ll li{display:flex;gap:6px;align-items:center}.ll li span{flex:1;font-size:14px}
-.note{font-size:13px;color:var(--mute);margin:0 0 12px}
-.foot{padding:0 18px 18px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
-@media(max-width:620px){.brand b{font-size:22px}#sync{width:100%;margin:0;order:3}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.filters,.etop{position:static}#nm{font-size:20px}.hero{padding-top:22px}}
-@media(prefers-reduced-motion:reduce){.th,.th img{transition:none}}
-</style>
-</head>
+.symbol-picker{margin:10px 0 16px}.symbol-filter{display:grid;grid-template-columns:1fr 105px;gap:8px;margin:10px 0}.symbol-filter input,.symbol-filter select{min-width:0;width:100%;padding:9px}.symbol-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:380px;overflow:auto}.symbol-card{min-width:0;border:1px solid var(--line,#444);border-radius:8px;padding:5px;text-align:center;display:flex;flex-direction:column;gap:3px}.symbol-card button{border:0;background:none;color:inherit;cursor:pointer;min-width:0;font:inherit;font-size:11px}.symbol-card img{width:62px;height:62px;object-fit:contain;display:block;margin:auto;background:repeating-conic-gradient(#ddd 0% 25%,#f6f6f6 0% 50%) 0/12px 12px;border-radius:4px}.symbol-card a{font-size:11px;color:inherit;text-decoration:underline}.symbol-card span{display:block;line-height:1.25}.symbol-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.symbol-upload input{display:none}
+</style></head>
 <body>
-<header class="top">
-  <a class="brand" href="#criar" aria-label="Arquivo"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 9h11l3 3h14v17H3z" fill="#b3261e"/><path d="M3 13h28v16H3z" fill="#d9c9a3"/><path d="M9 21c3-4 13-4 16 0-3 4-13 4-16 0z" fill="none" stroke="#2a1d10" stroke-width="1.8"/><circle cx="17" cy="21" r="2.6" fill="#2a1d10"/></svg><b>Arquivo</b></a>
-  <nav class="tabs" aria-label="Seções"><a href="#criar" id="tab-criar">Criar</a><a href="#meus" id="tab-meus">Meus documentos <span id="cnt"></span></a></nav>
-  <span id="sync" role="status"></span>
-</header>
-
+<aside class="sidebar" aria-label="Navegação principal">
+  <a class="brand" href="#criar"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h7l2 2h9v11H3z"/><path d="M4 7V4h7l2 2h7v3M8 13h8m-8 3h5"/></svg></span><span><b>Arquivo</b><small>ESTÚDIO DE DOCUMENTOS</small></span></a>
+  <nav class="navigation"><a href="#criar" id="tab-criar"><span aria-hidden="true">▦</span> Modelos</a><a href="#meus" id="tab-meus"><span aria-hidden="true">▤</span> Meus documentos <span id="cnt"></span></a></nav>
+  <div class="aside-tools"><button class="b side-new" id="custom-open" type="button"><span aria-hidden="true">＋</span> Criar modelo</button><a href="#meus" class="backup-link">Backup e organização</a></div>
+  <div class="aside-bottom"><button type="button" id="theme" class="b sm" aria-label="Alternar tema">◐ <span>Tema</span></button><span id="sync" role="status">Carregando arquivo…</span><small>Ferramenta de RPG · SFL</small></div>
+</aside>
+<main class="main">
+<header class="workspace-header"><span id="breadcrumb">Biblioteca / Modelos</span><span class="fiction">Documentos fictícios</span></header>
 <section class="view" id="v-criar" hidden>
-  <div class="hero">
-    <h1>Que documento a mesa precisa hoje?</h1>
-    <p><span id="tcount"></span> modelos para editar direto na folha e soltar no tabletop, com foco na Estônia de hoje: celular, notícias, contas, multas, pacotes e papéis oficiais, além de documentos históricos estonianos e russos.</p>
-    <div class="search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="Buscar: carta, laudo, telegrama, passaporte…" aria-label="Buscar modelo"></div>
+  <div class="hero"><div><h1>Biblioteca de modelos</h1><p><span id="tcount"></span> modelos para suas sessões. Escolha um e comece a editar.</p></div><a class="b" href="#meus">Meus documentos</a></div>
+  <div class="filter-block">
+    <div class="search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="Buscar modelos, categorias ou campos…" aria-label="Buscar modelo"></div>
+    <div class="filter-row"><label>País / origem<select id="orif"></select></label><label>Tipo de documento<select id="catf"></select></label><label>Época<select id="era-filter"><option value="">Todas</option><option>Atual / flexível</option><option>Histórico</option><option>Flexível</option></select></label><label>Agrupar por<select id="group-by"><option value="country">País</option><option value="category">Tipo</option><option value="none">Sem agrupamento</option></select></label><button class="b sm" id="clear-models" type="button">Limpar filtros</button></div>
+    <div class="gallery-options"><span id="model-result" role="status"></span><label class="toggleline"><input type="checkbox" id="only-favorites"> Só favoritos</label><label class="toggleline"><input type="checkbox" id="only-custom"> Meus modelos</label></div>
   </div>
   <div id="recent" hidden><h2 class="gh">Continuar editando</h2><div id="rgrid"></div></div>
-  <div class="filters"><div class="chips" id="orif"></div><div class="chips" id="catf"></div></div>
   <div id="tgrid"></div>
 </section>
-
 <section class="view" id="v-meus" hidden>
-  <div class="mbar"><h1>Meus documentos</h1><input id="q2" type="search" placeholder="Buscar nos seus documentos" aria-label="Buscar documentos"><a class="b main" href="#criar">Novo documento</a></div>
+  <div class="hero"><div><h1>Meus documentos</h1><p>Organize pistas e materiais por campanha, país ou tipo.</p></div><a class="b main" href="#criar">＋ Novo documento</a></div>
+  <div class="filter-block">
+    <div class="search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2"/></svg><input id="q2" type="search" placeholder="Buscar nome, pasta, tag ou texto do documento…" aria-label="Buscar documentos"></div>
+    <div class="filter-row"><label>País / origem<select id="doc-origin"></select></label><label>Tipo<select id="doc-cat"></select></label><label>Pasta / campanha<select id="doc-folder"></select></label><label>Ordenar<select id="doc-sort"><option value="recent">Mais recentes</option><option value="name">Nome A–Z</option><option value="type">Tipo</option></select></label><button class="b sm" id="clear-docs" type="button">Limpar filtros</button></div>
+    <div class="gallery-options"><span id="doc-result" role="status"></span><label class="toggleline"><input type="checkbox" id="doc-favorites"> Só favoritos</label></div>
+  </div>
   <div class="grid" id="mgrid"></div>
-  <div class="bk"><span>Backup:</span><button class="b sm" id="exp" type="button" hidden>Exportar todos (.json)</button><label class="b sm">Importar backup<input type="file" id="imp" accept=".json,application/json"></label><span id="bmsg"></span></div>
+  <div class="bk"><div><strong>Backup do arquivo</strong><p>Transfira documentos, fotos e modelos personalizados entre dispositivos.</p></div><button class="b sm" id="exp" type="button" hidden>Exportar JSON</button><label class="b sm">Importar JSON<input type="file" id="imp" accept=".json,application/json"></label><span id="bmsg" role="status"></span></div>
 </section>
-
 <section class="view" id="v-ed" hidden>
-  <div class="etop"><a class="b" href="#meus">← Documentos</a><input id="nm" aria-label="Nome do documento"><span id="ttype"></span>
-    <button class="b ic" id="undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button><button class="b ic" id="redo" type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer">↷</button><button class="b main" id="dl" type="button" hidden>Baixar PNG</button></div>
+  <div class="etop"><a class="b icon-back" href="#meus" aria-label="Voltar para meus documentos">←</a><div class="editor-name"><input id="nm" aria-label="Nome do documento"><span id="ttype"></span><span id="mobile-sync" role="status"></span></div>
+    <div class="editor-actions"><button class="b ic" id="undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button><button class="b ic" id="redo" type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer">↷</button><button class="b" id="dupe" type="button">Duplicar</button><button class="b" id="pdf" type="button">PDF</button><button class="b main" id="dl" type="button" hidden>Baixar PNG ↓</button></div></div>
   <div class="ew">
     <section class="stage">
-      <div class="desk"><canvas id="cv" aria-label="Documento"></canvas><div id="hl" hidden></div>
-        <div id="edw" hidden><div class="edbar"></div><textarea id="ed" rows="1" spellcheck="false"></textarea></div></div>
-      <p class="tip">Toque em qualquer texto para editar ali mesmo. Arraste fotos e elementos extras para posicionar.</p>
-      <div class="acts">
-        <button class="b" id="cp" type="button">Copiar imagem</button>
-        <button class="b" id="dupe" type="button">Duplicar</button>
-        <button class="b" id="zoom" type="button">Ver em tamanho real</button>
-        <select id="sc" aria-label="Resolução"><option value="2">Resolução 2×</option><option value="3" selected>Resolução 3× (zoom)</option><option value="4">Resolução 4×</option></select>
-      </div>
-      <p id="msg" role="status"></p>
+      <div class="stage-top"><span>Prévia do documento</span><div><button class="b sm" id="zoom" type="button">Tamanho real</button><select id="sc" aria-label="Resolução"><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select><button class="b sm" id="cp" type="button">Copiar imagem</button></div></div>
+      <div class="desk"><canvas id="cv" aria-label="Documento"></canvas><div id="hl" hidden></div><div id="edw" hidden><div class="edbar"></div><textarea id="ed" rows="1" spellcheck="false"></textarea></div></div>
+      <div class="stage-footer"><p class="tip">Clique no texto para editar. Arraste fotos e extras.</p><p id="msg" role="status"></p></div>
     </section>
     <section class="panel">
+      <div class="panel-heading"><strong>Personalizar</strong><button class="b sm" id="rst" type="button">Restaurar</button></div>
       <div class="tabs2" id="ptabs" role="tablist"><button type="button" data-tab="conteudo" role="tab">Conteúdo</button><button type="button" data-tab="estilo" role="tab">Estilo</button><button type="button" data-tab="efeitos" role="tab">Efeitos</button><button type="button" data-tab="extras" role="tab">Extras</button></div>
-      <div class="pane" id="p-conteudo"></div><div class="pane" id="p-estilo" hidden></div><div class="pane" id="p-efeitos" hidden></div><div class="pane" id="p-extras" hidden></div>
-      <div class="foot"><span>Salvo sozinho. Nomes e números de exemplo são inventados.</span><button class="b sm" id="rst" type="button">Restaurar padrão</button></div>
+      <div class="inspector-scroll"><div class="pane" id="p-conteudo"></div><div class="pane" id="p-estilo" hidden></div><div class="pane" id="p-efeitos" hidden></div><div class="pane" id="p-extras" hidden></div></div>
+      <details class="organize"><summary>Organização do documento</summary><label class="fld"><span>Pasta / campanha</span><input id="doc-folder-edit" type="text" placeholder="Ex.: SFL · Sessão 04" list="folder-suggestions"><datalist id="folder-suggestions"></datalist></label><label class="fld"><span>Tags</span><input id="doc-tags-edit" type="text" placeholder="Ex.: farol, evidência, 1987"></label><label class="toggleline"><input id="doc-fav-edit" type="checkbox"> Favoritar documento</label><button class="b sm" id="json-one" type="button">Exportar este documento (.json)</button></details>
     </section>
   </div>
 </section>
-
+</main>
+<dialog id="custom-dialog" aria-labelledby="custom-title">
+  <div class="dialog-head"><div><h2 id="custom-title">Criar modelo</h2><p>Monte um modelo reutilizável sem programar.</p></div><button class="b ic" id="custom-close" type="button" aria-label="Fechar">×</button></div>
+  <form id="custom-form"><div class="builder-grid"><div class="builder-controls">
+    <label class="fld"><span>Nome do modelo</span><input id="custom-name" required maxlength="100" value="Meu modelo"></label>
+    <div class="builder-row"><label class="fld"><span>País</span><select id="custom-origin"></select></label><label class="fld"><span>Tipo</span><select id="custom-cat"></select></label></div>
+    <label class="fld"><span>Layout</span><select id="custom-layout"></select></label>
+    <label class="fld"><span>Título impresso</span><input id="custom-heading" required maxlength="120" value="RELATÓRIO"></label>
+    <label class="fld"><span>Subtítulo</span><input id="custom-subtitle" maxlength="120" value="Arquivo de investigação"></label>
+    <label class="fld row2"><span>Cor de destaque</span><input id="custom-color" type="color" value="#304b63"></label><label class="fld"><span>Símbolo padrão</span><select id="custom-symbol"><option value="">Sem símbolo</option></select></label>
+    <h3>Campos editáveis</h3><div id="custom-fields"></div><button class="b sm" type="button" id="custom-add">＋ Adicionar campo</button>
+  </div><div class="builder-preview"><canvas id="custom-canvas"></canvas><small>Prévia em tempo real</small></div></div>
+  <div class="dialog-actions"><span id="custom-status" role="status"></span><button class="b main" type="submit">Salvar modelo</button></div></form>
+</dialog>
+<script src="symbols.js"></script>
 <script src="lib.js"></script>
-<script src="tpl-a.js"></script>
-<script src="tpl-b.js"></script>
-<script src="tpl-c.js"></script>
-<script src="tpl-d.js"></script>
-<script src="tpl-e.js"></script>
-<script src="tpl-f.js"></script>
-<script src="tpl-g.js"></script>
-<script src="tpl-h.js"></script>
-<script src="tpl-i.js"></script>
-<script src="tpl-j.js"></script>
+<script src="templates/legacy/tpl-a.js"></script>
+<script src="templates/legacy/tpl-b.js"></script>
+<script src="templates/legacy/tpl-c.js"></script>
+<script src="templates/legacy/tpl-d.js"></script>
+<script src="templates/legacy/tpl-e.js"></script>
+<script src="templates/legacy/tpl-f.js"></script>
+<script src="templates/legacy/tpl-g.js"></script>
+<script src="templates/legacy/tpl-h.js"></script>
+<script src="templates/legacy/tpl-i.js"></script>
+<script src="templates/legacy/tpl-j.js"></script>
+<script src="catalog.js"></script>
+<script src="templates/custom.js"></script>
+<script src="templates/geral/investigacao.js"></script>
+<script src="templates/ee/investigacao.js"></script>
+<script src="templates/ru/investigacao.js"></script>
+<script src="templates/br/investigacao.js"></script>
+<script src="templates/ee/instituicoes.js"></script>
+<script src="templates/ru/instituicoes.js"></script>
+<script src="storage.js"></script>
+<script src="export.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

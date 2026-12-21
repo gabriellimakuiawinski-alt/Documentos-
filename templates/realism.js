@@ -23,7 +23,7 @@ function drawInstitutional(c,v,r,W,H,config) {
       for(let i=0;i<entries.length;i++){
         const entry=entries[i];c.font=F(i===0?700:400,i===0?14:17,modern?sans:base);const ls=entry.map(z=>lines(c,z,width-14)),rh=Math.max(1,...ls.map(z=>z.length))*22+16;if(yy+rh>2980)break;
         band(x,yy,w,rh,i===0?(modern?'#e5e9e8':'#ded8c9'):(i%2?'#ffffff35':'#e9e9e34a'));c.fillStyle=ink;
-        for(let j=0;j<n;j++){if(j)line(x+j*width,yy,x+j*width,yy+rh,'#c5c7c1',.8);(ls[j]||[]).forEach((z,k)=>fitT(c,z,x+j*width+7,yy+23+k*22,width-14))}
+        for(let j=0;j<n;j++){if(j)line(x+j*width,yy,x+j*width,yy+rh,'#c5c7c1',.8);tableCell(c,f.key,i,j,x+j*width,yy,x+(j+1)*width,yy+rh,()=>{(ls[j]||['']).forEach((z,k)=>fitT(c,z,x+j*width+7,yy+23+k*22,width-14))},f.label)}
         line(x,yy+rh,x+w,yy+rh,'#bfc2be',.8);yy+=rh;
       }end=yy+16;
     }else{

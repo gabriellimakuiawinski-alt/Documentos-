@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const context=vm.createContext({console,Image:class {complete=false}});
-for(const [,file] of fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)){
+for(const [,src] of fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)){
+  const file=src.split('?')[0];
   if(file==='storage.js')break;
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }

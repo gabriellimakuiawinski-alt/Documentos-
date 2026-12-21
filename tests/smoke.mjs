@@ -14,7 +14,7 @@ await p.screenshot({path:'/tmp/arquivo-gallery.png'});
 await p.locator('#orif').selectOption('ee');await p.locator('#catf').selectOption('Digitais');assert((await p.locator('#tgrid .template-card').count())>0);
 await p.locator('#q').fill('conversa');assert.equal(await p.locator('#tgrid .template-card').count(),1);
 await p.locator('#clear-models').click();await p.locator('#q').fill('carta');await p.locator('[data-t="carta"]').click();await p.waitForURL('**/#d-*');
-await p.locator('#f-corpo').fill('Teste de integração com SFL. O arquivo desapareceu.');
+await p.locator('.field-list summary').click();await p.locator('#f-corpo').fill('Teste de integração com SFL. O arquivo desapareceu.');
 const direct=await p.evaluate(()=>{const h=LAST.find(x=>x.k==='data'),r=document.querySelector('#cv').getBoundingClientRect(),s=r.width/document.querySelector('#cv').width;return {x:r.left+(h.x+h.w/2)*s,y:r.top+(h.y+h.h/2)*s}});
 await p.mouse.click(direct.x,direct.y);await p.locator('#ed').fill('Põhjaranna, 20 de setembro de 2024');await p.locator('[data-op="ok"]').click();
 assert((await p.locator('#f-data').inputValue()).startsWith('Põhjaranna'));
@@ -23,7 +23,7 @@ await p.locator('[data-tab="efeitos"]').click();await p.locator('#f-corner').sel
 await p.locator('[data-tab="extras"]').click();await p.locator('#symbol-country').selectOption('ee');await p.locator('#symbol-q').fill('hospital');assert.equal(await p.locator('#symbol-list [data-symbol]').count(),1);await p.locator('[data-symbol="ee_hospital"]').click();await p.waitForTimeout(350);
 assert.equal(await p.evaluate(async()=>(await Arquivo.listDocuments())[0].layers.at(-1).asset),'ee_hospital');assert(await p.evaluate(()=>LAST.some(h=>h.k==='L#0')));
 await p.locator('#nm').fill('Carta do SFL');
-await p.locator('summary').click();await p.locator('#doc-folder-edit').fill('SFL / Sessão 4');await p.locator('#doc-tags-edit').fill('farol, pista');await p.locator('#doc-fav-edit').check();
+await p.locator('details.organize > summary').click();await p.locator('#doc-folder-edit').fill('SFL / Sessão 4');await p.locator('#doc-tags-edit').fill('farol, pista');await p.locator('#doc-fav-edit').check();
 await p.waitForTimeout(500);await p.screenshot({path:'/tmp/arquivo-editor.png'});
 const dl=await Promise.all([p.waitForEvent('download'),p.locator('#dl').click()]);assert(dl[0].suggestedFilename().endsWith('.png'));await dl[0].saveAs('/tmp/arquivo-test.png');
 const pdf=await Promise.all([p.waitForEvent('download'),p.locator('#pdf').click()]);await pdf[0].saveAs('/tmp/arquivo-test.pdf');assert((await fs.readFile('/tmp/arquivo-test.pdf')).subarray(0,8).toString()==='%PDF-1.4');
@@ -49,7 +49,7 @@ const local=await p2.evaluate(async()=>{const d=await Arquivo.create('ee_sfl_hai
 assert.equal(local.language,'pt');await p2.waitForURL('**/#d-'+local.id);
 await p2.locator('[data-tab="conteudo"]').click();
 assert.equal(await p2.locator('#f-heading').inputValue(),'PRONTUÁRIO CLÍNICO');
-await p2.locator('#f-customf0').fill('Personagem de teste');
+await p2.locator('.field-list summary').click();await p2.locator('#f-customf0').fill('Personagem de teste');
 await p2.locator('#doc-language').selectOption('original');
 assert.equal(await p2.locator('#f-heading').inputValue(),'HAIGUSLUGU');
 assert.equal(await p2.locator('#f-customf0').inputValue(),'Personagem de teste');

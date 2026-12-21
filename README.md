@@ -9,7 +9,7 @@ Abra `index.html` em um navegador moderno ou sirva a pasta como site estático (
 - **Modelos:** busca sem distinção de acento, país, tipo, época, agrupamento e favoritos.
 - **Meus documentos:** pesquisa por nome, textos, campos, pasta e tags; filtro por tipo, origem e favoritos.
 - **Idioma do documento:** os 153 modelos estonianos e russos permitem escolher Português (tradução, padrão para novos documentos) ou Original (estoniano/russo) na aba Conteúdo. A troca preserva as edições e os efeitos; textos personalizados não são traduzidos automaticamente. Os documentos antigos sem idioma mantêm sua versão original.
-- **Editor:** edite no papel ou no painel; ajuste fotos, escolha fontes globais ou manuscritas, aplique manchas, água, rugas, desbotamento, poeira, sangue, bordas rasgadas/queimadas e cantos arrancados; inclua 44 símbolos PNG transparentes ou importe seus próprios; undo/redo; copie a imagem ou exporte PNG/PDF.
+- **Editor:** clique ou toque no texto e digite diretamente no papel, com a fonte e os efeitos reais. Nas tabelas, edite as células individualmente; use Tab para avançar, adicione/remova linhas e ajuste o zoom. Os campos de dados compostos, calculados ou vazios sem região visível ficam em Conteúdo → Todos os campos do modelo; ajuste fotos, escolha fontes globais ou manuscritas, aplique manchas, água, rugas, desbotamento, poeira, sangue, bordas rasgadas/queimadas e cantos arrancados; inclua 44 símbolos PNG transparentes ou importe seus próprios; undo/redo; copie a imagem ou exporte PNG/PDF.
 - **Criar modelo:** escolha entre 9 layouts (relatório, tabela, carta, etiqueta, clínico, certidão, cartão, digital e memorando), título, cor, símbolo e campos personalizados (texto, parágrafo, tabela). O resultado é reutilizável e pode ser exportado no backup.
 - **Organização:** no painel do editor, abra "Organização do documento" e coloque o nome da campanha/pasta, tags e favorito.
 - **Backup:** exporte/importa JSON (inclui imagens e modelos próprios). Importação aceita também a lista de documentos v2.
@@ -49,6 +49,7 @@ Com Playwright e Chromium disponíveis (por exemplo, `npm install --no-save play
 
 ```sh
 node tests/smoke.mjs
+node tests/inline.mjs
 ```
 
 O teste usa `ARQUIVO_URL` (padrão http://127.0.0.1:8765) e `CHROMIUM` para o caminho do executável, além de verificar o editor, busca, exportação, backup, persistência, layout móvel e renderização de todos os modelos.

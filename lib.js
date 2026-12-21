@@ -26,7 +26,8 @@ const ORIGENS=[['ee','Estônia'],['ru','Rússia / URSS'],['br','Brasil'],['geral
 const HFR=['Marck Script','Neucha','Bad Script','Pangolin','Caveat'].map(h=>[h,h]);
 
 /* ---------- regiões clicáveis ---------- */
-let HITS=null,TV=[],LAST=[],CV=null,LASTO=null;
+let HITS=null,TV=[],LAST=[],LASTTEXT=[],CV=null,LASTO=null;
+let HITTEXT=null,HITMETA=null;
 function reg(c,k,x0,y0,x1,y1){if(!HITS||!k)return;const M=c.getTransform(),b=HITS[k]||(HITS[k]=[1e9,1e9,-1e9,-1e9]);for(const[x,y]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const p=M.transformPoint({x,y});b[0]=Math.min(b[0],p.x);b[1]=Math.min(b[1],p.y);b[2]=Math.max(b[2],p.x);b[3]=Math.max(b[3],p.y)}}
 function match(s){const q=String(s).trim().toLowerCase();if(!q)return null;
   for(const f of TV){const v=f.v.toLowerCase().trim();if(!v)continue;if(v===q)return f.k;if(f.ty==='a'&&v.split('\n').some(l=>l.trim()===q))return f.k}
@@ -36,6 +37,13 @@ const exact=t=>{const f=TV.find(f=>f.v===String(t));return f?f.k:null};
 /* item de lista: tudo que for desenhado até endItem pertence à linha i do campo k */
 function item(c,k,i,x0,y0,x1,y1){c.__k=k+'#'+i;if(x0!=null)reg(c,c.__k,x0,y0,x1,y1)}
 const endItem=c=>{c.__k=null};
+// A cell has its own stable address, even when entirely empty.
+function tableCell(c,field,i,j,x0,y0,x1,y1,draw,label=''){
+  const prev=c.__k,key=field+'#'+i+'@c'+j;
+  if(HITMETA)HITMETA[key]={label};
+  c.__k=key;reg(c,key,x0,y0,x1,y1);
+  try{draw()}finally{c.__k=prev}
+}
 const rows=t=>String(t??'').split('\n');
 
 /* ---------- texto ---------- */
@@ -178,8 +186,33 @@ function overrideFont(c,v){if(!v.fontOverride||!FONT_OPTIONS.some(x=>x[0]===v.fo
 function build(doc,S,track){const t=modelFor(doc),v=vals(doc),W=t.W;let H=t.H;CV=v;
   if(t.grow){const m=document.createElement('canvas');m.width=m.height=2;let h=H;try{const mc=m.getContext('2d');overrideFont(mc,v);h=t.draw(mc,v,rng(v.seed),W,99999)||H}catch(e){}H=Math.min(3200,Math.max(t.H,Math.ceil(h)))}
   const d=document.createElement('canvas');d.width=Math.round(W*S);d.height=Math.round(H*S);const c=d.getContext('2d');c.scale(S,S);
-  if(track){HITS={};TV=fields(t).filter(f=>f[2]==='t'||f[2]==='a').map(f=>({k:f[0],ty:f[2],v:String(v[f[0]]??'')}));const of=c.fillText;
-    c.fillText=function(s,x,y,mw){mw===undefined?of.call(this,s,x,y):of.call(this,s,x,y,mw);const k=this.__k||match(s);if(k){const m=this.measureText(s);reg(this,k,x-m.actualBoundingBoxLeft-3,y-m.actualBoundingBoxAscent-3,x+m.actualBoundingBoxRight+3,y+m.actualBoundingBoxDescent+3)}}}
+  if(track){HITS={};HITTEXT=[];HITMETA={};TV=fields(t).filter(f=>f[2]==='t'||f[2]==='a').map(f=>({k:f[0],ty:f[2],v:String(v[f[0]]??'')}));const of=c.fillText;
+    c.fillText=function(s,x,y,mw){
+      mw===undefined?of.call(this,s,x,y):of.call(this,s,x,y,mw);s=String(s??'');
+      let k=this.__k||match(s);if(!k)return;
+      const row=k.match(/^(\w+)#(\d+)$/);
+      if(row&&row[1]!=='L'&&s.trim()){
+        const raw=String(v[row[1]]??'').split('\n')[+row[2]]||'';
+        if(raw.includes(';')){
+          const actual=s.trim().toLocaleLowerCase(),cells=raw.split(';');
+          const j=cells.findIndex((cell,j)=>cell.trim().toLocaleLowerCase()===actual&&!HITMETA[k+'@c'+j]);
+          if(j>=0){k+='@c'+j;HITMETA[k]={label:'Coluna '+(j+1)}}
+        }
+      }
+
+      const m=this.measureText(s),f=parseFloat(this.font.match(/(\d+(?:\.\d+)?)px/)?.[1])||16;
+      const asc=m.fontBoundingBoxAscent||m.actualBoundingBoxAscent||f*.8,desc=m.fontBoundingBoxDescent||m.actualBoundingBoxDescent||f*.2;
+      const squash=mw!==undefined&&m.width>mw?mw/m.width:1;
+      const align=this.textAlign==='center'?0.5:['right','end'].includes(this.textAlign)?1:0;
+      const left=x-m.width*squash*align;
+      reg(this,k,left-3,y-asc-2,left+Math.max(5,m.width*squash)+3,y+desc+2);
+      HITTEXT.push({k,s,font:this.font,left,y,asc,desc,squash,M:this.getTransform()});
+    }}
   const resetFont=overrideFont(c,v);try{t.draw(c,v,rng(v.seed),W,H)}catch(e){console.error(t.id,e)}finally{resetFont()}c.__k=null;c.textAlign='left';c.globalAlpha=1;c.globalCompositeOperation='source-over';try{drawLayers(c,doc,W,H)}catch(e){console.log('layers',e)}fx(d,c,W,H,v,rng(v.seed+1));const o=compose(d,W,H,v,rng(v.seed+2),S);
-  if(track){LASTO={M:o.M,W,H};LAST=[];for(const k in HITS){const[a,b,e,f]=HITS[k];let q=[1e9,1e9,-1e9,-1e9];for(const[x,y]of[[a,b],[e,b],[a,f],[e,f]]){const p=o.M.transformPoint({x:x/S-W/2,y:y/S-H/2});q=[Math.min(q[0],p.x),Math.min(q[1],p.y),Math.max(q[2],p.x),Math.max(q[3],p.y)]}LAST.push({k,x:q[0],y:q[1],w:q[2]-q[0],h:q[3]-q[1]})}HITS=null}
+  if(track){LASTO={M:o.M,W,H};LAST=[];for(const k in HITS){const[a,b,e,f]=HITS[k];let q=[1e9,1e9,-1e9,-1e9];for(const[x,y]of[[a,b],[e,b],[a,f],[e,f]]){const p=o.M.transformPoint({x:x/S-W/2,y:y/S-H/2});q=[Math.min(q[0],p.x),Math.min(q[1],p.y),Math.max(q[2],p.x),Math.max(q[3],p.y)]}LAST.push({k,x:q[0],y:q[1],w:q[2]-q[0],h:q[3]-q[1],...(HITMETA[k]||{})})}
+    // Combine the text's original transform with paper rotation and centering.
+    const toFinal=o.M.translate(-W/2,-H/2).scale(1/S);
+    LASTTEXT=HITTEXT.map(run=>({...run,M:toFinal.multiply(run.M)}));
+    HITS=null;HITTEXT=null;HITMETA=null
+  }
   return o}

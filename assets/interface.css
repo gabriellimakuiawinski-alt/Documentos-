@@ -39,3 +39,49 @@ body.embedded .sidebar .brand,body.embedded .backup-link,body.embedded .aside-bo
 /* Idioma do papel, independente da origem e do idioma do editor. */
 .document-language{padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;background:var(--panel)}
 .document-language>span{font-weight:700}
+
+/* Editor de papel: a imagem real permanece visível durante a digitação. */
+#v-ed .stage{min-width:0;overflow:hidden}
+#v-ed .stage-top{gap:10px;align-items:center}
+#v-ed .stage-top>span{font-weight:700;white-space:nowrap}
+.zoom-tools{gap:4px!important}
+.zoom-tools .b.ic{min-width:32px;padding:0;font-size:18px}
+#zoom-value{font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;min-width:45px;text-align:center}
+.edit-strip{display:flex;min-height:49px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--bg2)}
+#edit-status{font-size:12px;color:var(--mute)}
+.edit-strip .edbar{position:static;box-shadow:none;border:0;padding:0;background:none;max-width:100%;width:100%;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.edit-strip .edbar[hidden],#edit-status[hidden]{display:none}
+#edl{font-weight:700;font-size:12px;color:var(--ink);margin-right:auto}
+.edit-strip .edbar button{min-height:34px;min-width:34px;font-size:12px;white-space:nowrap}
+.edit-strip .edbar .ok{min-width:35px;font-size:16px}
+.desk{isolation:isolate;overflow:hidden;min-height:280px}
+.desk.zoomed{overflow:auto;max-height:68vh;padding:16px;display:block}
+.desk #cv{display:block;max-width:100%;max-height:64vh;width:auto;height:auto;object-fit:contain;cursor:text}
+.desk.zoomed #cv{max-width:none;max-height:none;object-fit:fill}
+#hl{border:1px dashed #d8af70;border-radius:0;z-index:4;box-shadow:none}
+#hl.sel{border:1.5px solid #bc8438;box-shadow:0 0 0 1px #ffffff80}
+#edit-marks{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.edit-mark{position:absolute;transform-origin:0 0;pointer-events:none}
+.edit-mark.caret{background:#bc7223;box-shadow:0 0 0 .4px #fff;animation:paper-caret 1.1s step-end infinite}
+.edit-mark.selection{background:#567fbf55;outline:1px solid #567fbf44}
+@keyframes paper-caret{0%,55%{opacity:1}56%,100%{opacity:.18}}
+#edw{position:absolute;z-index:6;pointer-events:none;overflow:visible}
+#ed{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:20px;min-height:18px;padding:0;border:0;outline:0;border-radius:0;box-shadow:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;font:16px/1.1 sans-serif;resize:none;overflow:hidden;pointer-events:none;opacity:.01}
+#ed[hidden],#edw[hidden]{display:none}
+.field-list{border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:12px}
+.field-list summary{font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.field-list[open] summary{margin-bottom:16px}
+@media(min-width:980px){body[data-view=ed]{grid-template-columns: minmax(0,1fr)}body[data-view=ed]>.sidebar{display:none}body[data-view=ed] .workspace-header{display:none}body[data-view=ed] #v-ed{max-width:none;padding:0 22px 22px}body[data-view=ed] .ew{grid-template-columns:minmax(0,1fr) 310px}body[data-view=ed] .desk #cv{max-height:74vh}body[data-view=ed] .desk.zoomed #cv{max-height:none}}
+@media(max-width:720px){body[data-view=ed] .sidebar{display:none}#v-ed{padding:0 6px 18px}#v-ed .etop{padding:8px 7px;margin:0 0 7px}#v-ed .editor-actions{justify-content:space-between;gap:5px}#v-ed .editor-actions .b{font-size:12px;min-height:36px;padding:0 8px}#v-ed .stage-top{padding:8px}#v-ed .stage-top>span{font-size:12px}#v-ed .stage-top .b{min-height:34px;padding:0 7px}#v-ed .desk{min-height:210px;padding:7px}#v-ed .desk.zoomed{padding:8px;max-height:64dvh}#v-ed .desk #cv{max-height:60dvh}#v-ed .desk.zoomed #cv{max-height:none}.edit-strip{padding:5px 8px}.edit-strip .edbar button{min-height:38px}.stage-footer{padding:7px 8px}}
+
+@media(max-width:720px){
+  #v-ed .editor-name #ttype{display:none}
+  #v-ed .stage-top{flex-wrap:nowrap;justify-content:center;min-height:44px}
+  #v-ed .stage-top>span{display:none}
+  #v-ed .stage-top>div{flex:1;flex-wrap:nowrap;justify-content:center;gap:4px}
+  #v-ed .stage-top select{min-width:48px;padding:5px}
+  .edit-strip .edbar{gap:4px;justify-content:flex-start}
+  .edit-strip #edl{width:100%;font-size:11px;margin:0;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .edit-strip .edbar button{font-size:11px;padding:0 7px;min-height:34px;min-width:30px}
+  .edit-strip .edbar .ok{margin-left:auto;min-width:32px}
+}

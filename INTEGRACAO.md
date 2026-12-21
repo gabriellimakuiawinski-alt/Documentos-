@@ -15,7 +15,7 @@ Após o iframe carregar, use `iframe.contentWindow.Arquivo` (ou `window.Arquivo`
 
 | Método | Função |
 |---|---|
-| `listTemplates()` | Catálogo com IDs, origens, categorias, dimensões e definições de campos |
+| `listTemplates(language = "pt")` | Catálogo com IDs, origens, categorias, dimensões e definições de campos |
 | `listDocuments()` | Cópia dos documentos atuais |
 | `create(tid, options)` | Cria e salva uma instância, retorna seus dados |
 | `open(id)` | Abre documento existente no editor |
@@ -54,6 +54,10 @@ const imagem = await arquivo.renderPNG(carta, 3);
 ```
 
 A IA deve escolher um `tid` conhecido, consultar os campos de `listTemplates()` e gerar somente dados compatíveis (nunca código JS). Campos não preenchidos usam o padrão do modelo. Os tipos de campo são t (texto), a (texto longo), i (imagem, em doc.img), s (seleção), c (cor), k (booleano) e n (intervalo). Imagens devem ser data URLs PNG/JPEG/WebP e os efeitos pertencem ao objeto `v`. O formato de backup é `{format:"arquivo-rpg",version:3,templates:[],docs:[]}`; uma definição personalizada é declarativa, não executável.
+
+### Idioma da pista
+
+Os modelos da Estônia e da Rússia podem ser criados ou renderizados com `language: 'pt'` (padrão) ou `language: 'original'`. Consulte `listTemplates('original')` para obter os valores de exemplo no idioma original; o catálogo também informa `languages` e `originalLanguage`. O campo `language` é persistido no JSON do rascunho, inclusive pelo adaptador de campanha, sem necessidade de alterar seu schema. O seletor no editor muda rótulos e valores não editados, sem traduzir o texto escrito pelo mestre. Backups antigos sem idioma mantêm a versão que já usavam. A imagem entregue aos jogadores usa o idioma escolhido no momento de publicar.
 
 ### Armazenamento remoto opcional
 

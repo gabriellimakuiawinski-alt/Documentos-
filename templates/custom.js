@@ -29,5 +29,9 @@ function registerCustom(raw) {
   CUSTOM.set(t.id,t);add(layoutTemplate(t));return t;
 }
 function curated(id,name,origin,category,layout,heading,subtitle,color,fields,era,tags,symbol) {
-  add(layoutTemplate({id,name,origin,category,layout,heading,subtitle,color,era,tags,symbol,fields:fields.map(([label,type,value],i)=>({key:'customf'+i,label,type,value}))}));
+  add(layoutTemplate({id,name,origin,category,layout,heading,subtitle,color,era,tags,symbol,language:'original',fields:fields.map(([label,type,value],i)=>({key:'customf'+i,label,type,value}))}));
+}
+
+function curatedLocalized(id,name,origin,category,layout,heading,subtitle,color,fields,era,tags,symbol) {
+  addLocalized(layoutTemplate({id,name,origin,category,layout,heading,subtitle,color,era,tags,symbol,language:'pt',fields:fields.map(([label,type,value],i)=>({key:'customf'+i,label,type,value}))}));
 }

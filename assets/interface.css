@@ -35,3 +35,7 @@ body.embedded .sidebar .brand,body.embedded .backup-link,body.embedded .aside-bo
 }
 #mobile-sync{display:none;color:var(--mute);font-size:11px;padding:0 6px}
 @media(max-width:720px){#mobile-sync{display:block}}
+
+/* Idioma do papel, independente da origem e do idioma do editor. */
+.document-language{padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;background:var(--panel)}
+.document-language>span{font-weight:700}

@@ -8,7 +8,7 @@ const p=await c.newPage(), errors=[];
 p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 const url=process.env.ARQUIVO_URL||'http://127.0.0.1:8765';
 await p.goto(url);await p.evaluate(()=>Arquivo.ready);
-const models=await p.evaluate(()=>Arquivo.listTemplates());assert.equal(models.length,217);
+const models=await p.evaluate(()=>Arquivo.listTemplates());assert.equal(models.length,227);
 await p.waitForTimeout(1000);
 await p.screenshot({path:'/tmp/arquivo-gallery.png'});
 await p.locator('#orif').selectOption('ee');await p.locator('#catf').selectOption('Digitais');assert((await p.locator('#tgrid .template-card').count())>0);
@@ -31,7 +31,7 @@ await p.reload();await p.evaluate(()=>Arquivo.ready);assert.equal(await p.locato
 await p.locator('#v-ed a[href="#meus"]').click();await p.waitForURL('**/#meus');await p.locator('#q2').fill('desapareceu');assert.equal(await p.locator('#mgrid .doc').count(),1);
 await p.locator('#doc-folder').selectOption('SFL / Sessão 4');assert.equal(await p.locator('#mgrid .doc').count(),1);
 await p.locator('#custom-open').click();await p.locator('#custom-name').fill('Modelo de teste');await p.locator('#custom-layout').selectOption('ledger');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/arquivo-custom.png'});
-await p.locator('#custom-form button[type=submit]').click();await p.waitForURL('**/#criar');await p.waitForTimeout(250);assert.equal((await p.evaluate(()=>Arquivo.listTemplates())).length,218);assert.equal(await p.locator('#tgrid .template-card').count(),1);
+await p.locator('#custom-form button[type=submit]').click();await p.waitForURL('**/#criar');await p.waitForTimeout(250);assert.equal((await p.evaluate(()=>Arquivo.listTemplates())).length,228);assert.equal(await p.locator('#tgrid .template-card').count(),1);
 const backup=await p.evaluate(()=>Arquivo.export());assert.equal(backup.templates.length,1);assert.equal(backup.docs.length,1);assert.equal(backup.docs[0].layers[0].asset,'ee_hospital');
 const imported=await p.evaluate(async cfg=>{const raw={...cfg.docs[0],id:'import-test',name:'Importado',at:Date.now()};return Arquivo.import({format:'arquivo-rpg',version:3,templates:cfg.templates,docs:[raw]})},backup);assert.equal(imported.count,1);
 const renderErrors=await p.evaluate(async()=>{const result=[];for(const t of await Arquivo.listTemplates()){try{const ob=await Arquivo.renderPNG({tid:t.id},1);if(ob.size<1000)result.push(t.id+': small PNG')}catch(e){result.push(t.id+': '+e.message)}}return result});

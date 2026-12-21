@@ -1,6 +1,6 @@
 # Arquivo — estúdio de documentos de RPG
 
-Ferramenta de preparação de sessões do SFL. Mantém os 129 modelos da primeira versão e adiciona 12 modelos de investigação e 76 modelos institucionais (52 estonianos e 24 russos), totalizando **217 modelos** antes dos personalizados. Todos são adereços fictícios de jogo, sem validade oficial.
+Ferramenta de preparação de sessões do SFL. Mantém os 129 modelos da primeira versão e adiciona 12 modelos de investigação e 76 modelos institucionais (52 estonianos e 24 russos), e 10 documentos históricos, totalizando **227 modelos** antes dos personalizados. Todos são adereços fictícios de jogo, sem validade oficial.
 
 ## Usar
 
@@ -25,10 +25,10 @@ O PDF é um documento de uma página com raster de alta resolução, não um PDF
 - `catalog.js`: metadados, origem, época, busca e validação do JSON.
 - `templates/legacy/`: dez arquivos originais, na ordem de carregamento histórica para preservar dependências.
 - `templates/{geral,ee,ru,br}/investigacao.js`: novos modelos separados por origem e classificados por categoria.
-- `templates/{ee,ru}/instituicoes.js`: 76 modelos institucionais adicionais.
+- `templates/{ee,ru}/instituicoes.js`: 76 modelos institucionais adicionais; `templates/{ee,ru}/arquivo-historico.js`: mais 10 registros históricos.
 - `symbols.js`, `assets/symbols/`: biblioteca PNG original, com busca e importação de imagens.
 - [PESQUISA.md](PESQUISA.md): referências e critérios para os adereços.
-- `templates/custom.js`: layouts declarativos e registro de modelos próprios.
+- `templates/custom.js`, `templates/realism.js`: layouts declarativos e registro de modelos próprios.
 - `storage.js`: IndexedDB e migração.
 - `export.js`: gerador PDF local.
 - `app.js`: interface, editor, biblioteca e API de integração.
@@ -37,7 +37,7 @@ Para novos modelos programáticos, adicione um arquivo sob `templates/<origem>/`
 
 ## OpenRPG e geração assistida por IA
 
-Consulte [INTEGRACAO.md](INTEGRACAO.md). O Arquivo expõe uma API JavaScript e um formato de backup validado. É possível usá-lo como componente do OpenRPG, gerar conteúdo por IA fora do aplicativo ou conectar o armazenamento remoto do OpenRPG. Não há backend ou chave de IA embutidos.
+Consulte [INTEGRACAO.md](INTEGRACAO.md). O Arquivo expõe uma API JavaScript e um formato de backup validado. É possível usá-lo como componente do OpenRPG, gerar conteúdo por IA fora do aplicativo ou conectar o armazenamento remoto do OpenRPG. Não há backend ou chave de IA embutidos. O modo campanha do OpenRPG utiliza um adaptador isolado, com autorização no Supabase do OpenRPG.
 
 ## Testes
 

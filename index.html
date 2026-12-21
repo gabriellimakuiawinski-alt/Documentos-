@@ -9,9 +9,11 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/interface.css">
 <style>
+#campaign-lock[hidden]{display:none!important}
 .symbol-picker{margin:10px 0 16px}.symbol-filter{display:grid;grid-template-columns:1fr 105px;gap:8px;margin:10px 0}.symbol-filter input,.symbol-filter select{min-width:0;width:100%;padding:9px}.symbol-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:380px;overflow:auto}.symbol-card{min-width:0;border:1px solid var(--line,#444);border-radius:8px;padding:5px;text-align:center;display:flex;flex-direction:column;gap:3px}.symbol-card button{border:0;background:none;color:inherit;cursor:pointer;min-width:0;font:inherit;font-size:11px}.symbol-card img{width:62px;height:62px;object-fit:contain;display:block;margin:auto;background:repeating-conic-gradient(#ddd 0% 25%,#f6f6f6 0% 50%) 0/12px 12px;border-radius:4px}.symbol-card a{font-size:11px;color:inherit;text-decoration:underline}.symbol-card span{display:block;line-height:1.25}.symbol-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.symbol-upload input{display:none}
 </style></head>
 <body>
+<div id="campaign-lock" hidden role="status" style="position:fixed;inset:0;z-index:9999;background:#161b1e;color:#ede8dd;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px"><span>Conecte o Arquivo pela campanha do OpenRPG.</span></div>
 <aside class="sidebar" aria-label="Navegação principal">
   <a class="brand" href="#criar"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h7l2 2h9v11H3z"/><path d="M4 7V4h7l2 2h7v3M8 13h8m-8 3h5"/></svg></span><span><b>Arquivo</b><small>ESTÚDIO DE DOCUMENTOS</small></span></a>
   <nav class="navigation"><a href="#criar" id="tab-criar"><span aria-hidden="true">▦</span> Modelos</a><a href="#meus" id="tab-meus"><span aria-hidden="true">▤</span> Meus documentos <span id="cnt"></span></a></nav>
@@ -42,7 +44,7 @@
 </section>
 <section class="view" id="v-ed" hidden>
   <div class="etop"><a class="b icon-back" href="#meus" aria-label="Voltar para meus documentos">←</a><div class="editor-name"><input id="nm" aria-label="Nome do documento"><span id="ttype"></span><span id="mobile-sync" role="status"></span></div>
-    <div class="editor-actions"><button class="b ic" id="undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button><button class="b ic" id="redo" type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer">↷</button><button class="b" id="dupe" type="button">Duplicar</button><button class="b" id="pdf" type="button">PDF</button><button class="b main" id="dl" type="button" hidden>Baixar PNG ↓</button></div></div>
+    <div class="editor-actions"><button class="b ic" id="undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button><button class="b ic" id="redo" type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer">↷</button><button class="b" id="dupe" type="button">Duplicar</button><button class="b" id="campaign-save" type="button" hidden>Salvar rascunho</button><button class="b main" id="campaign-publish" type="button" hidden>Disponibilizar aos jogadores</button><button class="b" id="pdf" type="button">PDF</button><button class="b main" id="dl" type="button" hidden>Baixar PNG ↓</button></div></div>
   <div class="ew">
     <section class="stage">
       <div class="stage-top"><span>Prévia do documento</span><div><button class="b sm" id="zoom" type="button">Tamanho real</button><select id="sc" aria-label="Resolução"><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select><button class="b sm" id="cp" type="button">Copiar imagem</button></div></div>
@@ -84,6 +86,7 @@
 <script src="templates/legacy/tpl-i.js"></script>
 <script src="templates/legacy/tpl-j.js"></script>
 <script src="catalog.js"></script>
+<script src="templates/realism.js"></script>
 <script src="templates/custom.js"></script>
 <script src="templates/geral/investigacao.js"></script>
 <script src="templates/ee/investigacao.js"></script>
@@ -91,6 +94,8 @@
 <script src="templates/br/investigacao.js"></script>
 <script src="templates/ee/instituicoes.js"></script>
 <script src="templates/ru/instituicoes.js"></script>
+<script src="templates/ee/arquivo-historico.js"></script>
+<script src="templates/ru/arquivo-historico.js"></script>
 <script src="storage.js"></script>
 <script src="export.js"></script>
 <script src="app.js"></script>
